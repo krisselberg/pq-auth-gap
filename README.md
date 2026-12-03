@@ -3,14 +3,20 @@
 **Everyone turned on post-quantum TLS, and it's the wrong half.**
 
 A TLS handshake does two jobs. The key exchange keeps the session secret. The
-certificate proves who the server is. On 3 December 2026 I scanned 1,059 hosts
-to see which of the two jobs is done with a post-quantum algorithm.
+certificate proves who the server is. On 3 December 2026, the day after eight
+large technology companies signed a statement backing the NSA's post-quantum
+advisory, I scanned 1,059 hosts to see how far each job has moved.
 
-- **Key exchange:** 533 of the 830 hosts that answered (64.2%) can do a hybrid
-  ML-KEM key exchange.
-- **Certificates:** 0 of 830 (0.0%). Every certificate I saw is signed with RSA
-  or an elliptic curve, and no host answered a client that accepts only ML-DSA
-  signatures.
+- **Key exchange is under way but not finished, even among the signers.** 8 of
+  the 50 signatory hosts I tested picked a classical key exchange. 7 are
+  Microsoft's, including `login.microsoftonline.com` and `github.com`; the
+  eighth is Oracle's object storage. Across the 830 hosts that answered, 533
+  (64.2%) can do a hybrid ML-KEM key exchange.
+- **Certificates have not started and cannot start yet.** 0 of 830 hosts have
+  a post-quantum certificate. That is expected: as far as I can tell no public
+  certificate authority issues them. The scan confirms the zero, and will show
+  when it changes. Meanwhile 821 of 830 hosts (98.9%) have a P-256 or RSA-2048
+  key somewhere between the leaf certificate and the root.
 
 ![Scorecard: key exchange and certificates for the eight signatories, NSA and CISA](assets/signatories_scorecard.png)
 

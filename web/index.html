@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Everyone turned on post-quantum TLS, and it's the wrong half</title>
-<meta name="description" content="A daily measurement of post-quantum key exchange and post-quantum certificates on the eight signatory companies, nine U.S. government sites and the Tranco top 1,000.">
+<meta name="description" content="A daily scan of post-quantum TLS on the eight companies that signed the December 2026 statement, nine U.S. government sites and the Tranco top 1,000: where key exchange is still classical, and why certificates are at zero.">
 <script src="./config.js"></script>
 <style>
   :root {
@@ -91,7 +91,7 @@
   <p class="byline"><a href="https://github.com/krisselberg/pq-auth-gap">Code</a>, <a href="./latest.json">latest results (JSON)</a>, <a href="https://github.com/krisselberg/pq-auth-gap/tree/main/data">every daily scan (CSV)</a></p>
 
   <div class="abstract">
-    <p><b>Abstract.</b> A TLS 1.3 handshake<sup><a href="#r3">[3]</a></sup> does two jobs. The key exchange keeps the session secret, and the certificate proves who the server is. On 2 December 2026 the NSA published an advisory on moving to post-quantum cryptography, and eight large technology companies signed a statement in support.<sup><a href="#r1">[1,</a> <a href="#r2">2]</a></sup> I scan those eight companies, nine U.S. government sites and the Tranco top 1,000<sup><a href="#r8">[8]</a></sup> every day to see which of the two jobs is done with a post-quantum algorithm. In the latest scan, <span data-f="abs-kex"></span> of the <span data-f="abs-n"></span> hosts that answered can complete a hybrid ML-KEM key exchange. <span data-f="abs-auth"></span> present a post-quantum certificate. <span data-f="abs-small"></span> have a P-256 or RSA-2048 key somewhere between the leaf certificate and the root.</p>
+    <p><b>Abstract.</b> On 2 December 2026 the NSA published an advisory on moving to post-quantum cryptography, and eight large technology companies signed a statement in support.<sup><a href="#r1">[1,</a> <a href="#r2">2]</a></sup> A TLS 1.3 handshake<sup><a href="#r3">[3]</a></sup> does two jobs: the key exchange keeps the session secret, and the certificate proves who the server is. I scan those eight companies, nine U.S. government sites and the Tranco top 1,000<sup><a href="#r8">[8]</a></sup> every day to see how far each job has moved. The first job is under way but not finished, even among the signers. In the latest scan <span data-f="abs-gap"></span>, and <span data-f="abs-tranco"></span> of the Tranco domains that answered can do one. The second job has not started and cannot start yet: as far as I can tell no public certificate authority issues post-quantum certificates for the web.<sup><a href="#r9">[9,</a> <a href="#r10">10]</a></sup> <span data-f="abs-auth"></span>, and <span data-f="abs-small"></span> have a P-256 or RSA-2048 key somewhere between the leaf certificate and the root.</p>
   </div>
 </header>
 
@@ -104,6 +104,7 @@
     <tbody></tbody>
   </table>
   </div>
+  <p class="note">The zero for post-quantum certificates is expected: no public certificate authority issues them yet (Section 5). The row is here to show when that changes.</p>
 
   <figure>
     <div class="scroll"><div id="fig1"></div></div>
@@ -196,7 +197,8 @@
 
 <section class="text">
   <h2><span class="n">5</span>Discussion</h2>
-  <p>The zero in Table 1 is not a failing by any one company. As far as I can tell no public certificate authority issues ML-DSA certificates for the web yet, and browsers plan a different design, Merkle Tree Certificates, for 2027.<sup><a href="#r9">[9,</a> <a href="#r10">10]</a></sup> A site owner cannot turn this half on today.</p>
+  <p>The key exchange numbers are the news here. A company can turn post-quantum key exchange on by itself, six of the eight signers have done it on every host I tested, and Table 3 shows where the other two have not.</p>
+  <p>The zero for certificates is not news, and it is not a failing by any one company. As far as I can tell no public certificate authority issues ML-DSA certificates for the web yet, and browsers plan a different design, Merkle Tree Certificates, for 2027.<sup><a href="#r9">[9,</a> <a href="#r10">10]</a></sup> A site owner cannot turn this half on today.</p>
   <p>Doing the key exchange first was also the right order. Traffic recorded today can be decrypted years later, once the key exchange can be broken, so that fix could not wait. A forged certificate works only from the day the break exists.</p>
   <p>The title is about what that order leaves behind. There is no early warning for a broken signature scheme, and replacing every leaf, intermediate and root takes years. If RSA and elliptic curves fail sooner than planned, the key exchange will be ready and the certificates will not.</p>
 </section>
@@ -393,8 +395,14 @@ function init(data) {
   $("scan-date").textContent = `${when.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })}, ${when.toISOString().slice(11, 16)} UTC`;
   fill("n-all", all.targets.toLocaleString("en-US"));
   fill("abs-n", all.reachable.toLocaleString("en-US"));
-  fill("abs-kex", np(all.pq_kex_supported, all.pct_pq_kex_supported));
-  fill("abs-auth", all.pq_auth_ready === 0 ? "None" : np(all.pq_auth_ready, all.pct_pq_auth_ready));
+  const sig = data.results.filter((r) => r.cohort === "signatory" && r.reachable), miss = sig.filter((r) => !r.pq_kex_negotiated);
+  const byOrg = Object.entries(miss.reduce((m, r) => (m[r.org] = (m[r.org] || 0) + 1, m), {})).sort((a, b) => b[1] - a[1]);
+  fill("abs-gap", miss.length
+    ? `${miss.length} of the ${sig.length} signatory hosts picked a classical key exchange (${byOrg.map(([o, n]) => `${n} at ${esc(o)}`).join(", ")})`
+    : `all ${sig.length} signatory hosts picked a post-quantum key exchange`);
+  if (tr) fill("abs-tranco", `${tr.pct_pq_kex_supported.toFixed(1)}%`);
+  const R = all.reachable.toLocaleString("en-US");
+  fill("abs-auth", all.pq_auth_ready === 0 ? `As expected, none of the ${R} hosts that answered presents one` : `${all.pq_auth_ready.toLocaleString("en-US")} of the ${R} hosts that answered now present one`);
   fill("abs-small", np(all.chain_p256_or_rsa2048, all.pct_chain_p256_or_rsa2048));
   fill("tranco-id", esc(data.tranco_list_id || ""));
   fill("scanner", `${esc(data.scanner.go)} with ${esc((data.scanner.openssl || "").replace(/ \(Library.*/, ""))}`);
