@@ -1,0 +1,5 @@
+.venv/
+__pycache__/
+/pqscan
+/api
+.DS_Store

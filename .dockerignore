@@ -1,0 +1,8 @@
+.git
+.github
+.venv
+web
+data
+assets
+scripts
+targets.csv

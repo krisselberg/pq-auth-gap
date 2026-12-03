@@ -1,0 +1,33 @@
+# Live checker API on Fly.io. Pick your own app name with
+#   fly launch --copy-config --name <name>
+app = "pq-auth-gap-api"
+primary_region = "iad"
+
+[env]
+  PORT = "8080"
+  # Set this to your site's origin to stop other sites calling the checker,
+  # for example "https://pq-auth-gap.pages.dev".
+  ALLOWED_ORIGINS = "*"
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = "stop"
+  auto_start_machines = true
+  min_machines_running = 0
+
+  [http_service.concurrency]
+    type = "requests"
+    soft_limit = 20
+    hard_limit = 40
+
+  [[http_service.checks]]
+    method = "GET"
+    path = "/healthz"
+    interval = "30s"
+    timeout = "5s"
+    grace_period = "5s"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "256mb"
