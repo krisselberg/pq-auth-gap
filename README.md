@@ -145,8 +145,11 @@ the path has a post-quantum key and signature.
 ### What the numbers do not show
 
 - **One vantage point.** I scanned from one home internet connection. Large sites answer differently by region and by IP address, and I
-  tested one address per host. Two runs an hour apart differed by 0.2
-  percentage points on the Tranco key-exchange figure.
+  tested one address per host. Two runs from
+  that connection differed by 0.2 percentage points on the Tranco
+  key-exchange figure. A third run the same hour from a GitHub runner, with
+  OpenSSL 3.5.10 instead of 4.1.1, gave 62.4%, 47.7%, 0.0% and 98.7% for the
+  four Tranco figures, against 62.4%, 47.9%, 0.0% and 98.8% here.
 - **Bare domains.** For Tranco I probe the listed domain and fall back to
   `www.` only if it does not answer. The two can differ: `amazon.com`
   negotiated X25519 while `www.amazon.com` negotiated `X25519MLKEM768`.
