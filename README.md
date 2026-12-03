@@ -1,6 +1,6 @@
 # pq-auth-gap
 
-**Everyone turned on post-quantum TLS, and it's the wrong half.**
+**How much of the web has switched to post-quantum encryption?**
 
 A TLS handshake does two jobs. The key exchange keeps the session secret. The
 certificate proves who the server is. On 3 December 2026, the day after eight
@@ -18,7 +18,7 @@ advisory, I scanned 1,059 hosts to see how far each job has moved.
   when it changes. Meanwhile 821 of 830 hosts (98.9%) have a P-256 or RSA-2048
   key somewhere between the leaf certificate and the root.
 
-![Scorecard: key exchange and certificates for the eight signatories, NSA and CISA](assets/signatories_scorecard.png)
+![Scorecard: key exchange for the eight signatories, NSA and CISA](assets/signatories_scorecard.png)
 
 ## Why now
 

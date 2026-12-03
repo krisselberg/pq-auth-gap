@@ -26,7 +26,6 @@ GOOD = "#0aac23"      # post-quantum
 CRITICAL = "#dc3c3d"  # classical
 WARNING = "#fbb315"   # post-quantum only when forced
 BLUE = "#257de0"      # key exchange
-ORANGE = "#f47230"    # certificates
 
 plt.rcParams.update({
     "font.family": ["Helvetica Neue", "Helvetica", "Arial", "DejaVu Sans"],
@@ -42,54 +41,71 @@ DAY = f"{_d.day} {_d:%B %Y}"
 SOURCE = f"Scan of {DAY} · code and data: github.com/krisselberg/pq-auth-gap"
 
 
+WHAT = {
+    "login.microsoftonline.com": "Microsoft 365 and Azure sign-in",
+    "login.live.com": "personal Microsoft account sign-in",
+    "graph.microsoft.com": "Microsoft 365 API",
+    "management.azure.com": "Azure management API",
+    "api.github.com": "GitHub API",
+    "github.com": "GitHub",
+    "outlook.office365.com": "Outlook email",
+    "objectstorage.us-ashburn-1.oraclecloud.com": "Oracle Cloud file storage",
+}
+
+
+def kex_state(r):
+    if r["pq_kex_negotiated"]:
+        return "pq"
+    return "forced" if r["pq_kex_supported"] else "classical"
+
+
 def scorecard():
-    """One square per host: key exchange on the left, certificates on the right."""
+    """One square per site: the key exchange a current browser gets."""
     orgs = ["Amazon", "Anthropic", "Apple", "Cloudflare", "Google", "Microsoft", "OpenAI", "Oracle", "NSA", "CISA"]
     rows = {o: [r for r in DATA["results"] if r["org"] == o and r["reachable"]] for o in orgs}
     widest = max(len(v) for v in rows.values())
+    company = [r for r in DATA["results"] if r["cohort"] == "signatory" and r["reachable"]]
+    n_pq = sum(1 for r in company if kex_state(r) == "pq")
+    missed = [r for r in company if kex_state(r) != "pq"]
 
     fig = plt.figure(figsize=(8, 4.5), dpi=200)
-    fig.text(0.04, 0.925, "Key exchange is mostly post-quantum. Certificates are not.", fontsize=14.5, fontweight="bold")
-    fig.text(0.04, 0.872, "One square per host tested: the eight signatory companies, and the NSA and CISA websites.",
+    fig.text(0.04, 0.925, f"{n_pq} of {len(company)} company sites give a browser a post-quantum key exchange",
+             fontsize=13.2, fontweight="bold")
+    fig.text(0.04, 0.872, "One square per site tested: the eight companies that signed the statement, and the NSA and CISA websites.",
              fontsize=8.6, color=TEXT_2)
 
-    def kex_state(r):
-        if r["pq_kex_negotiated"]:
-            return "pq"
-        return "forced" if r["pq_kex_supported"] else "classical"
-
-    def cert_state(r):
-        return "pq" if r["pq_auth_ready"] else "classical"
-
-    panels = [
-        ("Key exchange (keeps the session secret)", kex_state, 0.165),
-        ("Certificates (prove who the server is)", cert_state, 0.585),
-    ]
     step = 1.0
-    for title, state, left in panels:
-        ax = fig.add_axes([left, 0.155, 0.39, 0.685])
-        ax.set_xlim(0, widest + 4.2)
-        ax.set_ylim(len(orgs) - 0.15, -0.85)
-        ax.set_aspect("equal", adjustable="box", anchor="W")
-        ax.axis("off")
-        ax.text(0, -0.75, title, fontsize=9.2, fontweight="bold", va="bottom")
-        for i, org in enumerate(orgs):
-            hosts = sorted(rows[org], key=lambda r: {"pq": 0, "forced": 1, "classical": 2}[state(r)])
-            for j, r in enumerate(hosts):
-                s = state(r)
-                x, y, w = j * step + 0.11, i + 0.11, step - 0.22
-                if s == "pq":
-                    ax.add_patch(FancyBboxPatch((x, y), w, w, boxstyle="round,pad=0,rounding_size=0.12", fc=GOOD, ec="none"))
-                elif s == "forced":
-                    ax.add_patch(FancyBboxPatch((x, y), w, w, boxstyle="round,pad=0,rounding_size=0.12", fc=WARNING, ec="none"))
-                    ax.plot([x + w / 2], [y + w / 2], marker="o", ms=2.6, color=SURFACE)
-                else:
-                    ax.add_patch(FancyBboxPatch((x + 0.07, y + 0.07), w - 0.14, w - 0.14,
-                                                boxstyle="round,pad=0,rounding_size=0.08", fc=SURFACE, ec=CRITICAL, lw=1.5))
-            n_pq = sum(1 for r in hosts if state(r) == "pq")
-            ax.text(len(hosts) * step + 0.35, i + 0.5, f"{n_pq} of {len(hosts)}", fontsize=8.2, color=TEXT_2, va="center")
-            if left < 0.3:
-                ax.text(-0.45, i + 0.5, org, fontsize=9.2, va="center", ha="right")
+    ax = fig.add_axes([0.165, 0.155, 0.39, 0.685])
+    ax.set_xlim(0, widest + 4.2)
+    ax.set_ylim(len(orgs) - 0.15, -0.85)
+    ax.set_aspect("equal", adjustable="box", anchor="NW")
+    ax.axis("off")
+    for i, org in enumerate(orgs):
+        hosts = sorted(rows[org], key=lambda r: {"pq": 0, "forced": 1, "classical": 2}[kex_state(r)])
+        for j, r in enumerate(hosts):
+            s = kex_state(r)
+            x, y, w = j * step + 0.11, i + 0.11, step - 0.22
+            if s == "pq":
+                ax.add_patch(FancyBboxPatch((x, y), w, w, boxstyle="round,pad=0,rounding_size=0.12", fc=GOOD, ec="none"))
+            elif s == "forced":
+                ax.add_patch(FancyBboxPatch((x, y), w, w, boxstyle="round,pad=0,rounding_size=0.12", fc=WARNING, ec="none"))
+                ax.plot([x + w / 2], [y + w / 2], marker="o", ms=2.6, color=SURFACE)
+            else:
+                ax.add_patch(FancyBboxPatch((x + 0.07, y + 0.07), w - 0.14, w - 0.14,
+                                            boxstyle="round,pad=0,rounding_size=0.08", fc=SURFACE, ec=CRITICAL, lw=1.5))
+        n = sum(1 for r in hosts if kex_state(r) == "pq")
+        ax.text(len(hosts) * step + 0.35, i + 0.5, f"{n} of {len(hosts)}", fontsize=8.2, color=TEXT_2, va="center")
+        ax.text(-0.45, i + 0.5, org, fontsize=9.2, va="center", ha="right")
+
+    # The sites that missed, by name, in the space to the right of the squares.
+    x0, y0, dy = 0.565, 0.795, 0.071
+    fig.text(x0, y0, f"The {len(missed)} that still give a classical one", fontsize=9.2, fontweight="bold", va="center")
+    for k, r in enumerate(missed[:9]):
+        y = y0 - (k + 1) * dy
+        fig.text(x0, y + 0.014, r["host"], fontsize=7.9, family="monospace", va="center")
+        fig.text(x0, y - 0.017, f"{WHAT.get(r['host'], r['org'])} · {r['kex_pq_first']}", fontsize=7.4, color=TEXT_2, va="center")
+    if len(missed) > 9:
+        fig.text(x0, y0 - 10 * dy, f"and {len(missed) - 9} more", fontsize=7.9, color=TEXT_2, va="center")
 
     # Legend: shape and colour together, so colour never carries the meaning alone.
     lg = fig.add_axes([0.04, 0.075, 0.92, 0.05])
@@ -98,7 +114,7 @@ def scorecard():
     lg.axis("off")
     h = 0.62
     wd = h * (0.05 * 4.5) / (0.92 * 8) * 100
-    items = [(GOOD, "solid", "Post-quantum"), (WARNING, "dot", "Post-quantum only when the client forces it"), (CRITICAL, "hollow", "Classical only")]
+    items = [(GOOD, "solid", "Post-quantum"), (WARNING, "dot", "Post-quantum only if the visitor refuses everything else"), (CRITICAL, "hollow", "Classical")]
     x = 0
     for color, kind, label in items:
         if kind == "hollow":
@@ -117,26 +133,24 @@ def scorecard():
 
 
 def tranco():
-    """Four shares of the Tranco top 1,000 hosts that answered."""
+    """Key exchange in the Tranco top 1,000, as shares of the domains that answered."""
     s = DATA["summary"]["tranco1k"]
     n = s["reachable"]
     bars = [
-        ("Can do post-quantum\nkey exchange", s["pct_pq_kex_supported"], s["pq_kex_supported"], BLUE),
-        ("Pick it even when the client\nlists classical first", s["pct_server_prefers_pq"], s["server_prefers_pq"], BLUE),
-        ("Have a P-256 or RSA-2048 key\non the certificate path", s["pct_chain_p256_or_rsa2048"], s["chain_p256_or_rsa2048"], ORANGE),
-        ("Have a post-quantum\ncertificate", s["pct_pq_auth_ready"], s["pq_auth_ready"], ORANGE),
+        ("Use the current version\nof secure connections (TLS 1.3)", s["tls13"] / n * 100, s["tls13"]),
+        ("Can do a post-quantum\nkey exchange", s["pct_pq_kex_supported"], s["pq_kex_supported"]),
+        ("Insist on it even when the\nvisitor lists classical first", s["pct_server_prefers_pq"], s["server_prefers_pq"]),
     ]
-    ys = [0, 1, 2.55, 3.55]
 
     fig = plt.figure(figsize=(8, 4.5), dpi=200)
-    fig.text(0.04, 0.925, f"Tranco top 1,000: {s['pct_pq_kex_supported']:.1f}% post-quantum key exchange, "
-             f"{s['pct_pq_auth_ready']:.1f}% post-quantum certificates", fontsize=12.4, fontweight="bold")
-    fig.text(0.04, 0.872, f"Share of the {n} domains that answered on port 443 (of {s['targets']:,} on the list).",
+    fig.text(0.04, 0.925, f"Top 1,000 domains: {s['pct_pq_kex_supported']:.1f}% can do a post-quantum key exchange",
+             fontsize=13.2, fontweight="bold")
+    fig.text(0.04, 0.872, f"Share of the {n} domains that answered (of {s['targets']:,} on the Tranco list).",
              fontsize=8.6, color=TEXT_2)
 
-    ax = fig.add_axes([0.335, 0.13, 0.60, 0.69])
+    ax = fig.add_axes([0.335, 0.2, 0.50, 0.58])
     ax.set_xlim(0, 100)
-    ax.set_ylim(4.25, -0.95)
+    ax.set_ylim(len(bars) - 0.4, -0.6)
     for side in ("top", "right", "bottom"):
         ax.spines[side].set_visible(False)
     ax.spines["left"].set_color("#bdbdbd")
@@ -149,22 +163,14 @@ def tranco():
     ax.set_yticks([])
 
     thick = 0.42
-    for (label, pct, count, color), y in zip(bars, ys):
-        if pct > 0:
-            ax.add_patch(Rectangle((0, y - thick / 2), pct, thick, fc=color, ec="none"))
-        value = f"{pct:.1f}%"
-        detail = f"   {count} of {n}"
-        if pct > 80:
-            ax.text(pct - 1.5, y, value + detail, fontsize=9.5, fontweight="bold", va="center", ha="right", color=TEXT)
-        else:
-            t = ax.text(pct + 1.5, y, value, fontsize=9.5, fontweight="bold", va="center", ha="left")
-            fig.canvas.draw()
-            end = ax.transData.inverted().transform(t.get_window_extent().get_points())[1][0]
-            ax.text(end, y, detail, fontsize=8.6, va="center", ha="left", color=TEXT_2)
+    for y, (label, pct, count) in enumerate(bars):
+        ax.add_patch(Rectangle((0, y - thick / 2), pct, thick, fc=BLUE, ec="none"))
+        t = ax.text(pct + 1.5, y, f"{pct:.1f}%", fontsize=9.5, fontweight="bold", va="center", ha="left")
+        fig.canvas.draw()
+        end = ax.transData.inverted().transform(t.get_window_extent().get_points())[1][0]
+        ax.text(end, y, f"   {count} of {n}", fontsize=8.6, va="center", ha="left", color=TEXT_2,
+                bbox=dict(fc=SURFACE, ec="none", pad=1.5))
         ax.text(-2.5, y, label, fontsize=8.8, va="center", ha="right", linespacing=1.25)
-
-    for y, title in [(-0.62, "KEY EXCHANGE"), (1.93, "CERTIFICATES")]:
-        ax.text(-2.5, y, title, fontsize=7.6, fontweight="bold", color=TEXT_2, ha="right", va="center")
 
     fig.text(0.04, 0.03, f"Tranco list {DATA.get('tranco_list_id', '')} · " + SOURCE, fontsize=7.2, color=TEXT_2)
     fig.savefig(OUT / "tranco_breakdown.png")

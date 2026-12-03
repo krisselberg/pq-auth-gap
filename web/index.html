@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Everyone turned on post-quantum TLS, and it's the wrong half</title>
+<title>How much of the web has switched to post-quantum encryption?</title>
 <meta name="description" content="A daily scan of post-quantum TLS on the eight companies that signed the December 2026 statement, nine U.S. government sites and the Tranco top 1,000: where key exchange is still classical, and why certificates are at zero.">
 <script src="./config.js"></script>
 <style>
@@ -85,7 +85,7 @@
 <main>
 
 <header class="text">
-  <h1>Everyone turned on post-quantum TLS, and it's the wrong half</h1>
+  <h1>How much of the web has switched to post-quantum encryption?</h1>
   <p class="subtitle">A daily check of <span data-f="n-all">1,059</span> websites for encryption that can survive a quantum computer</p>
   <p class="byline">Kris Selberg</p>
   <p class="byline">Latest scan: <span id="scan-date">loading</span>. First scan: 3 December 2026.</p>
@@ -110,7 +110,7 @@
 
   <figure>
     <div class="scroll"><div id="fig1"></div></div>
-    <figcaption><b>Figure 1.</b> One square per site, for the eight companies and the government sites. Left: the key exchange a current browser gets. Right: the certificate.
+    <figcaption><b>Figure 1.</b> One square per site, for the eight companies and the government sites. Each square is the key exchange a current browser gets.
       <span class="nowrap"><svg class="mark" viewBox="0 0 9 9"><rect width="9" height="9" fill="#257de0"/></svg>post-quantum,</span>
       <span class="nowrap"><svg class="mark" viewBox="0 0 9 9"><rect x=".6" y=".6" width="7.8" height="7.8" fill="#fff" stroke="#257de0" stroke-width="1.2"/><path d="M0 9V0l9 9z" fill="#257de0"/></svg>post-quantum only if the visitor refuses everything else,</span>
       <span class="nowrap"><svg class="mark" viewBox="0 0 9 9"><rect x=".6" y=".6" width="7.8" height="7.8" fill="#fff" stroke="#555" stroke-width="1.2"/></svg>classical.</span>
@@ -206,7 +206,7 @@
   <p>The key exchange numbers are the news here. A company can turn on a post-quantum key exchange by itself. Six of the eight signers have done it on every site I tested, and Table 3 shows where the other two have not.</p>
   <p>The zero for certificates is not news, and it is not a failing by any one company. As far as I can tell no certificate authority issues post-quantum certificates for websites yet, and browsers plan a new kind of certificate, called Merkle Tree Certificates, for 2027.<sup><a href="#r9">[9,</a> <a href="#r10">10]</a></sup> A site owner cannot turn this half on today.</p>
   <p>Doing the key exchange first was also the right order. Traffic recorded today can be decrypted years later, once the key exchange can be broken, so that fix could not wait. A forged certificate works only from the day the break exists.</p>
-  <p>The title is about what that order leaves behind. Nobody gets an early warning when a signature method breaks, and replacing every certificate, from each site's own up to the roots, takes years. If RSA and elliptic curves fail sooner than planned, the key exchange will be ready and the certificates will not.</p>
+  <p>That order leaves the certificates for later, and they are the slower job. Nobody gets an early warning when a signature method breaks, and replacing every certificate, from each site's own up to the roots, takes years. If RSA and elliptic curves fail sooner than planned, the key exchange will be ready and the certificates will not.</p>
 </section>
 
 <section class="text">
@@ -224,7 +224,7 @@
 <section class="text">
   <h2><span class="n">7</span>Data and how to repeat it</h2>
   <p>The scanner, the list of sites, every daily result and this page are in <a href="https://github.com/krisselberg/pq-auth-gap">the repository</a>. With Go 1.26 and OpenSSL 3.5 or later, <code>go run ./cmd/pqscan</code> repeats the scan in about three minutes. The first scan is kept as <a href="https://github.com/krisselberg/pq-auth-gap/blob/main/data/scan_2026-12-03.csv"><code>data/scan_2026-12-03.csv</code></a>.</p>
-  <p>To cite: Kris Selberg, "Everyone turned on post-quantum TLS, and it's the wrong half," December 2026, <span class="m">https://github.com/krisselberg/pq-auth-gap</span>.</p>
+  <p>To cite: Kris Selberg, "How much of the web has switched to post-quantum encryption?" December 2026, <span class="m">https://github.com/krisselberg/pq-auth-gap</span>.</p>
 </section>
 
 <section class="text">
@@ -327,11 +327,10 @@ function figure1() {
   const orgs = [...new Set(hosts.map((r) => r.org))];
   const widest = Math.max(...orgs.map((o) => hosts.filter((r) => r.org === o).length));
   const S = 13, GAP = 4, ROW = 22, LABEL = 96, TOP = 26, panelW = widest * (S + GAP) + 64;
-  const W = LABEL + 2 * panelW + 30, H = TOP + orgs.length * ROW + 4;
+  const W = LABEL + panelW, H = TOP + orgs.length * ROW + 4;
   const order = { pq: 0, forced: 1, classical: 2 };
   let g = "";
-  [["Key exchange", kexState, (r) => `${r.host}${WHAT[r.host] ? " (" + WHAT[r.host] + ")" : ""}: ${r.kex_pq_first}`],
-   ["Certificate", (r) => r.pq_auth_ready ? "pq" : "classical", (r) => `${r.host}: ${shortKeys(r)}`]].forEach(([title, state, tip], p) => {
+  [["Key exchange", kexState, (r) => `${r.host}${WHAT[r.host] ? " (" + WHAT[r.host] + ")" : ""}: ${r.kex_pq_first}`]].forEach(([title, state, tip], p) => {
     const x0 = LABEL + p * (panelW + 30);
     g += `<text x="${x0}" y="13" font-size="12.5" font-weight="700" fill="#111">${title}</text>`;
     orgs.forEach((o, i) => {
@@ -345,7 +344,7 @@ function figure1() {
       g += `<text x="${x0 + rows.length * (S + GAP) + 5}" y="${y + 10.5}" font-size="11.5" fill="#555">${n} of ${rows.length}</text>`;
     });
   });
-  $("fig1").innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="${W}" style="max-width:100%;min-width:520px;height:auto" role="img" aria-label="Key exchange and certificate for each company and government site">${g}</svg>`;
+  $("fig1").innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="${W}" style="max-width:100%;min-width:300px;height:auto" role="img" aria-label="Key exchange for each company and government site">${g}</svg>`;
 }
 
 function gaps() {
