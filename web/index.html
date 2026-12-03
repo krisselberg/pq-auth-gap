@@ -70,7 +70,6 @@
   .finding { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: clamp(1.5rem, 4vw, 3rem); align-items: start; border: 1px solid var(--line); border-radius: 1.25rem; padding: clamp(1.25rem, 3.4vw, 2.5rem); background: var(--surface); box-shadow: var(--shadow-card); }
   .finding.one { grid-template-columns: minmax(0, 1fr); }
   .finding > div { min-width: 0; }
-  .kicker { margin: 0 0 0.5rem; font-size: 0.875rem; font-weight: 600; color: var(--accent); }
   .head { margin: 0 0 0.875rem; font: 600 clamp(1.5rem, 1.05rem + 1.7vw, 2.125rem)/1.14 var(--serif); letter-spacing: -0.01em; text-wrap: balance; color: var(--ink); }
   .finding:first-child .head { font-size: clamp(1.75rem, 1.1rem + 2.4vw, 2.75rem); line-height: 1.08; }
   .deck { margin: 0 0 1.5rem; max-width: 34rem; font: 1.0625rem/1.55 var(--serif); }
@@ -92,7 +91,6 @@
 
   /* The real sites behind a finding. */
   .cases { display: flex; flex-direction: column; gap: 0.625rem; margin: 0; border-radius: 1rem; padding: 1rem; background: var(--canvas); }
-  .cases-title { margin: 0 0.25rem 0.125rem; font-size: 0.8125rem; font-weight: 600; color: var(--subtle); }
   .case { border: 1px solid var(--line); border-radius: 1rem; padding: 0.625rem 0.875rem 0.75rem; background: var(--surface); }
   .case-host { display: block; font-family: var(--mono); font-size: 0.8125rem; color: var(--ink); overflow-wrap: anywhere; }
   .case-what { display: block; font: 1rem/1.45 var(--serif); color: var(--ink); }
@@ -187,9 +185,8 @@
 
   <article class="finding">
     <div>
-      <p class="kicker">The eight companies that signed</p>
       <h2 class="head" id="h-companies">…</h2>
-      <p class="deck">For each company I tested its main website and its sign-in, developer, storage and API addresses. Sites that give your browser post-quantum encryption to keep the traffic secret:</p>
+      <p class="deck">For each of the eight companies that signed I tested the main website and the sign-in, developer, storage and API addresses. Sites that give your browser post-quantum encryption to keep the traffic secret:</p>
       <div class="rank" id="rank-companies"></div>
       <p class="fnote" id="note-companies"></p>
     </div>
@@ -198,7 +195,6 @@
 
   <article class="finding">
     <div>
-      <p class="kicker">The 1,000 most popular domains</p>
       <h2 class="head" id="h-web">…</h2>
       <p class="deck" id="deck-web"></p>
       <div class="rank" id="rank-web"></div>
@@ -209,7 +205,6 @@
 
   <article class="finding">
     <div>
-      <p class="kicker">The other half of a secure connection</p>
       <h2 class="head" id="h-certs">…</h2>
       <p class="deck">A secure connection does two jobs. One keeps the traffic secret, and that is the job above. The other proves you reached the real site and not an impostor, and that takes a certificate. As far as I can tell, nobody issues post-quantum certificates for websites yet, so no site can have one. <a href="https://www.chromium.org/Home/chromium-security/post-quantum-auth-roadmap/">Chrome</a> and <a href="https://letsencrypt.org/2026/06/03/pq-certs">Let’s Encrypt</a> plan a new kind of certificate for 2027. The keys in sites’ certificates today:</p>
       <div class="rank" id="rank-certs"></div>
@@ -220,7 +215,6 @@
 
   <article class="finding one">
     <div>
-      <p class="kicker">Try it</p>
       <h2 class="head">Check any site yourself.</h2>
       <p class="deck">Type a public website. A server in Virginia runs the same checks against it now.</p>
       <form id="check-form" class="check">
@@ -422,10 +416,9 @@ function companies() {
 
   const shown = missed.length ? missed : sig.filter((r) => r.role === "auth");
   $("cases-companies").innerHTML =
-    `<p class="cases-title">${missed.length ? `The ${word(missed.length)} that haven’t switched` : "Their sign-in pages"}</p>` +
     shown.map((r) => caseItem(r.host, cap(what(r)), kexVerdict(r) +
       (kexState(r) === "forced" ? `<span class="case-more">It switches to ${esc(r.kex_pq_only)} only for a visitor who refuses everything else, which browsers don’t do.</span>` : ""))).join("") +
-    `<figcaption>What a current browser gets from each, with the name of the method. <a href="#sites">See every site</a></figcaption>`;
+    `<figcaption>${missed.length ? `The ${word(missed.length)} company sites that haven’t switched` : "The companies’ sign-in pages"}, and the method a current browser gets from each. <a href="#sites">See every site</a></figcaption>`;
 }
 
 function web() {
@@ -437,17 +430,17 @@ function web() {
     return { name: `${num(b * 100 + 1)}–${num((b + 1) * 100)}`, n, of: rows.length, share: rows.length ? n / rows.length : 0 };
   });
   const overall = s.pct_pq_kex_supported, top = buckets[0].share * 100;
-  const tail = Math.abs(top - overall) < 8 ? "The top 100 are no further along than the rest." : top > overall ? "The top 100 are further along than the rest." : "The top 100 are behind the rest.";
-  $("h-web").textContent = `${Math.round(overall)}% can do it. ${tail}`;
-  $("deck-web").innerHTML = `${num(s.targets - s.reachable)} of the ${num(s.targets)} didn’t answer; most of those are names used behind the scenes, with no website to visit. Of the ${num(s.reachable)} that did, ${num(s.pq_kex_supported)} can do post-quantum encryption. The share, from the most popular hundred down:`;
+  const tail = Math.abs(top - overall) < 8 ? "The top 100 are no further along." : top > overall ? "The top 100 are further along." : "The top 100 are behind.";
+  $("h-web").textContent = `${Math.round(overall)}% of the ${num(s.targets)} most popular domains can do it. ${tail}`;
+  $("deck-web").innerHTML = `${num(s.targets - s.reachable)} of them didn’t answer; most of those are names used behind the scenes, with no website to visit. Of the ${num(s.reachable)} that did, ${num(s.pq_kex_supported)} can do post-quantum encryption. The share, from the most popular hundred down:`;
   $("rank-web").innerHTML = buckets.map((b, i) => rankRow({
     name: b.name, share: b.share, big: `${Math.round(b.share * 100)}%`, small: "", focal: i === 0, title: `${b.n} of the ${b.of} that answered`,
   })).join("");
 
   const laggards = t.filter((r) => r.reachable && !r.pq_kex_negotiated).sort((a, b) => a.rank - b.rank).slice(0, 7);
-  $("cases-web").innerHTML = `<p class="cases-title">The most popular that haven’t switched</p>` +
+  $("cases-web").innerHTML =
     laggards.map((r) => caseItem(r.host, `Ranked ${num(r.rank)}`, kexVerdict(r))).join("") +
-    `<figcaption>These are the domains as the list gives them. A company’s <span class="m">www.</span> address can answer differently. <a href="#sites">Search all ${num(s.targets)}</a></figcaption>`;
+    `<figcaption>The highest-ranked domains that haven’t switched, as the list gives them. A company’s <span class="m">www.</span> address can answer differently. <a href="#sites">Search all ${num(s.targets)}</a></figcaption>`;
 }
 
 function certs() {
@@ -465,9 +458,9 @@ function certs() {
   if (!pick) return;
   const keys = pick.chain_key_types.split(" > ");
   const label = (i) => i === 0 ? "The site’s own certificate" : i === keys.length - 1 && pick.cert_verified ? "The root certificate, which browsers trust" : "A certificate that vouches for the one above";
-  $("cases-certs").innerHTML = `<p class="cases-title">The certificates behind ${esc(pick.host)}</p>` +
+  $("cases-certs").innerHTML =
     keys.map((k, i) => caseItem(k, label(i), verdict(pick.pq_auth_ready, pick.pq_auth_ready ? "Post-quantum" : "Classical"))).join("") +
-    `<figcaption>Each certificate is signed by the next, up to a root that browsers trust. Every one of them would need replacing.${pick.host === "www.nsa.gov" ? " Even the NSA’s own site can’t have a post-quantum one yet." : ""}</figcaption>`;
+    `<figcaption>The certificates behind ${esc(pick.host)}. Each one is signed by the next, up to a root that browsers trust. Every one of them would need replacing.${pick.host === "www.nsa.gov" ? " Even the NSA’s own site can’t have a post-quantum one yet." : ""}</figcaption>`;
 }
 
 function table1() {
