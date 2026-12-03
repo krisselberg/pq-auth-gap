@@ -6,9 +6,6 @@
 <title>How much of the web has switched to post-quantum encryption?</title>
 <meta name="description" content="A daily check of 1,059 websites for encryption a quantum computer can't break: the eight companies that signed the December 2026 statement, nine U.S. government sites and the 1,000 most popular domains.">
 <link rel="icon" href="https://www.krisselberg.com/favicon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..700&display=swap">
 <script src="./config.js"></script>
 <style>
   /* Colours, fonts and the card layout follow krisselberg.com and its Tests pages. */
@@ -33,7 +30,6 @@
     --sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     --mono: ui-monospace, "SF Mono", Menlo, "Cascadia Mono", Consolas, monospace;
     --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
-    --display: Fraunces, "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
   }
   * { box-sizing: border-box; }
   html { -webkit-text-size-adjust: 100%; background: var(--canvas); scrollbar-gutter: stable; scroll-padding-top: 5rem; }
@@ -55,12 +51,12 @@
   .site a.is-active::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: currentColor; opacity: 0.55; }
 
   main { padding: 8rem 20px 4rem; }
-  .page { max-width: 64rem; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: 3.5rem; }
+  .page { max-width: 64rem; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: 3rem; }
   @media (min-width: 640px) { .site, main { padding-inline: 32px; } .site nav { gap: 32px; } .site nav.util { gap: 20px; } .site a { font-size: 15px; } .site .util a { font-size: 13px; } }
   @media (min-width: 768px) { .site, main { padding-inline: 48px; } }
   @media (min-width: 1024px) { .site, main { padding-inline: 64px; } }
 
-  .top h1 { margin: 0; font: 700 1.875rem/1.2 var(--display); font-optical-sizing: auto; letter-spacing: -0.015em; color: var(--ink); text-wrap: balance; }
+  .top h1 { margin: 0; font: 700 1.875rem/1.2 var(--serif); letter-spacing: -0.015em; color: var(--ink); text-wrap: balance; }
   .top .lede { margin: 0.5rem 0 0; max-width: 42rem; font: 1.125rem/1.75rem var(--serif); color: var(--muted); }
   .top .meta { margin: 0.875rem 0 0; font-size: 0.8125rem; color: var(--subtle); }
   .top { margin-bottom: -0.5rem; }
@@ -72,8 +68,9 @@
   .finding > div { min-width: 0; }
   .head { margin: 0 0 0.875rem; font: 600 clamp(1.5rem, 1.05rem + 1.7vw, 2.125rem)/1.14 var(--serif); letter-spacing: -0.01em; text-wrap: balance; color: var(--ink); }
   .finding:first-child .head { font-size: clamp(1.75rem, 1.1rem + 2.4vw, 2.75rem); line-height: 1.08; }
-  .deck { margin: 0 0 1.5rem; max-width: 34rem; font: 1.0625rem/1.55 var(--serif); }
-  .fnote { margin: 1.25rem 0 0; max-width: 34rem; font-size: 0.8125rem; line-height: 1.5; color: var(--subtle); }
+  .deck { margin: 0 0 1.25rem; max-width: 34rem; font: 1.0625rem/1.55 var(--serif); }
+  .deck:last-child { margin-bottom: 0; }
+  .fnote { margin: 1rem 0 0; max-width: 34rem; font-size: 0.8125rem; line-height: 1.5; color: var(--subtle); }
 
   /* One bar per line, the count large at the right. Lines the headline names are drawn in ink. */
   .rank { display: grid; gap: 0.375rem; }
@@ -90,24 +87,22 @@
   .rank-row.focal .rank-count strong { color: var(--ink); }
 
   /* The real sites behind a finding. */
-  .cases { display: flex; flex-direction: column; gap: 0.625rem; margin: 0; border-radius: 1rem; padding: 1rem; background: var(--canvas); }
-  .case { border: 1px solid var(--line); border-radius: 1rem; padding: 0.625rem 0.875rem 0.75rem; background: var(--surface); }
+  .cases { display: flex; flex-direction: column; gap: 0.375rem; margin: 0; border-radius: 1rem; padding: 0.75rem; background: var(--canvas); }
+  .case { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.25rem 0.75rem; border: 1px solid var(--line); border-radius: 0.75rem; padding: 0.5rem 0.75rem; background: var(--surface); }
+  .case > span:first-child { min-width: 0; }
   .case-host { display: block; font-family: var(--mono); font-size: 0.8125rem; color: var(--ink); overflow-wrap: anywhere; }
-  .case-what { display: block; font: 1rem/1.45 var(--serif); color: var(--ink); }
-  .case-more { display: block; margin-top: 0.375rem; font-size: 0.8125rem; line-height: 1.45; color: var(--subtle); }
-  .cases figcaption { padding: 0.25rem 0.25rem 0; font-size: 0.8125rem; line-height: 1.5; color: var(--subtle); }
-  .verdict { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; margin-top: 0.5rem; border-radius: 999px; padding: 0.125rem 0.625rem; font-size: 0.8125rem; font-weight: 600; line-height: 1.5; }
+  .case-what { display: block; font-size: 0.8125rem; line-height: 1.4; color: var(--subtle); }
+  .cases figcaption { padding: 0.375rem 0.25rem 0; font-size: 0.8125rem; line-height: 1.5; color: var(--subtle); }
+  .verdict { display: inline-flex; flex: none; flex-wrap: wrap; align-items: center; gap: 0.35rem; border-radius: 999px; padding: 0.125rem 0.625rem; font-size: 0.8125rem; font-weight: 600; line-height: 1.5; }
   .verdict small { font-size: 0.75rem; font-weight: 400; }
   .verdict.yes { background: var(--accent-soft); color: var(--accent-hover); }
   .verdict.no { background: var(--no-soft); color: var(--no); }
 
   /* ------------------------------------------------------------ the sections below */
   .section { min-width: 0; scroll-margin-top: 5rem; }
-  .h2 { margin: 0 0 1rem; font: 600 1.625rem/1.2 var(--serif); letter-spacing: -0.01em; color: var(--ink); }
+  .h2 { margin: 0 0 1rem; font: 600 1.625rem/1.2 var(--serif); letter-spacing: -0.015em; color: var(--ink); }
   .card { min-width: 0; border: 1px solid var(--line); border-radius: 1.25rem; padding: clamp(1rem, 2.6vw, 1.75rem); background: var(--surface); box-shadow: var(--shadow-card); }
-  .card + .card { margin-top: 1.5rem; }
   .lead { margin: 0 0 1.25rem; max-width: 44rem; font: 1.0625rem/1.55 var(--serif); color: var(--ink); }
-  .aside { margin: 1.25rem 0 0; max-width: 44rem; border-top: 1px solid var(--line); padding-top: 0.875rem; font-size: 0.875rem; }
 
   .table-wrap { overflow-x: auto; }
   table { width: 100%; border-collapse: collapse; font-size: 0.9375rem; }
@@ -120,15 +115,14 @@
   tbody tr:last-child > * { border-bottom: 0; }
   /* On a phone the wide tables scroll sideways instead of squeezing. */
   #t1 { min-width: 38rem; }
-  #t3, #t4 { min-width: 46rem; }
+  #t3 { min-width: 42rem; }
   .sites td { font-size: 0.875rem; }
   .sites .m { font-size: 0.78rem; color: var(--ink); overflow-wrap: normal; }
   .sites .what { display: block; font-size: 0.8125rem; color: var(--subtle); }
   .nowrap { white-space: nowrap; }
   .dim { color: var(--subtle); }
-  .wrapnote { display: block; max-width: 13em; font-size: 0.75rem; white-space: normal; }
+  .wrapnote { display: block; max-width: 14em; font-size: 0.75rem; white-space: normal; }
   .mark { display: inline-block; width: 9px; height: 9px; margin-right: 6px; vertical-align: baseline; }
-  .count { margin: 0 0 0.5rem; font-size: 0.875rem; color: var(--subtle); }
   .key { margin: 1rem 0 0; max-width: 52rem; font-size: 0.8125rem; color: var(--subtle); }
 
   .controls { display: flex; flex-wrap: wrap; gap: 0.625rem 1rem; align-items: center; margin: 0 0 1rem; font-size: 0.875rem; }
@@ -138,12 +132,12 @@
   .btn { border: 0; border-radius: 999px; padding: 0.5rem 1.125rem; background: var(--inverse); color: #fff; font: inherit; font-size: 0.9375rem; font-weight: 600; cursor: pointer; }
   .btn:hover { background: var(--ink); }
   .btn:disabled { opacity: 0.5; cursor: default; }
-  .linkbtn { border: 0; padding: 0; background: none; color: var(--accent); font: inherit; font-size: 0.9375rem; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+  .linkbtn { border: 0; padding: 0; background: none; color: var(--accent); font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
   .check { display: flex; flex-wrap: wrap; gap: 0.625rem; max-width: 34rem; }
   .check input { flex: 1 1 14rem; min-width: 0; font-family: var(--mono); font-size: 0.9375rem; }
   #check-result { max-width: 44rem; }
   #check-result:not(:empty) { margin-top: 1.25rem; }
-  #check-result .case-host { font-size: 0.9375rem; }
+  #check-result .case-host { margin-bottom: 0.5rem; font-size: 0.9375rem; }
   #check-result table { margin-top: 1rem; }
   #check-result p { margin: 0; }
 
@@ -186,7 +180,7 @@
   <article class="finding">
     <div>
       <h2 class="head" id="h-companies">…</h2>
-      <p class="deck">For each of the eight companies that signed I tested the main website and the sign-in, developer, storage and API addresses. Sites that give your browser post-quantum encryption to keep the traffic secret:</p>
+      <p class="deck">For each of the eight companies that signed I tested the main website and the sign-in, developer, storage and API addresses. Sites that give a browser post-quantum encryption:</p>
       <div class="rank" id="rank-companies"></div>
       <p class="fnote" id="note-companies"></p>
     </div>
@@ -198,7 +192,7 @@
       <h2 class="head" id="h-web">…</h2>
       <p class="deck" id="deck-web"></p>
       <div class="rank" id="rank-web"></div>
-      <p class="fnote">The list is <a data-f="tranco-link" href="https://tranco-list.eu/">Tranco</a>, a research ranking of the most visited domains. “Can do it” means the site ends on post-quantum encryption when a visitor offers it.</p>
+      <p class="fnote">The list is <a data-f="tranco-link" href="https://tranco-list.eu/">Tranco</a>, a research ranking of the most visited domains.</p>
     </div>
     <figure class="cases" id="cases-web"></figure>
   </article>
@@ -206,8 +200,7 @@
   <article class="finding">
     <div>
       <h2 class="head" id="h-certs">…</h2>
-      <p class="deck">A secure connection does two jobs. One keeps the traffic secret, and that is the job above. The other proves you reached the real site and not an impostor, and that takes a certificate. As far as I can tell, nobody issues post-quantum certificates for websites yet, so no site can have one. <a href="https://www.chromium.org/Home/chromium-security/post-quantum-auth-roadmap/">Chrome</a> and <a href="https://letsencrypt.org/2026/06/03/pq-certs">Let’s Encrypt</a> plan a new kind of certificate for 2027. The keys in sites’ certificates today:</p>
-      <div class="rank" id="rank-certs"></div>
+      <p class="deck">A secure connection does two jobs. One keeps the traffic secret, and that is the switch above. The other proves you reached the real site and not an impostor, and that takes a certificate. As far as I can tell, nobody issues post-quantum certificates for websites yet. <a href="https://www.chromium.org/Home/chromium-security/post-quantum-auth-roadmap/">Chrome</a> and <a href="https://letsencrypt.org/2026/06/03/pq-certs">Let’s Encrypt</a> plan a new kind for 2027.</p>
       <p class="fnote" id="note-certs"></p>
     </div>
     <figure class="cases" id="cases-certs"></figure>
@@ -216,7 +209,7 @@
   <article class="finding one">
     <div>
       <h2 class="head">Check any site yourself.</h2>
-      <p class="deck">Type a public website. A server in Virginia runs the same checks against it now.</p>
+      <p class="deck">Type a public website. A server in Virginia runs the same checks on it now.</p>
       <form id="check-form" class="check">
         <input id="check-host" type="text" aria-label="Site" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="example.com">
         <button id="check-btn" class="btn" type="submit">Check</button>
@@ -230,14 +223,13 @@
 <section class="section">
   <h2 class="h2">Every number</h2>
   <div class="card">
-    <p class="lead">Counts for each group of sites, with the share of the sites that answered. “Classical” is the encryption in use today, the kind a quantum computer could break.</p>
+    <p class="lead">Counts for each group, with the share of the sites that answered. “Classical” is the encryption in use today, the kind a quantum computer could break.</p>
     <div class="table-wrap">
       <table id="t1">
         <thead><tr><th></th><th class="num">The 8 companies</th><th class="num">.gov</th><th class="num">Top 1,000 domains</th><th class="num">All</th></tr></thead>
         <tbody></tbody>
       </table>
     </div>
-    <p class="aside">P-256 and RSA-2048 are the two smallest key sizes in common use. I count them because they are the smallest, not because larger classical keys are safe from a quantum computer.</p>
   </div>
 </section>
 
@@ -245,34 +237,18 @@
   <h2 class="h2">Every site</h2>
   <div class="card">
     <div class="controls">
-      <label>Group <select id="f-cohort"><option value="">The 8 companies and .gov</option><option value="signatory">The 8 companies</option><option value="gov">.gov</option></select></label>
-      <label>Organization <select id="f-org"></select></label>
-      <label>Kind of site <select id="f-role"></select></label>
+      <label>Group <select id="f-group"><option value="signatory">The 8 companies</option><option value="gov">.gov</option><option value="tranco1k">Top 1,000 domains</option><option value="">All</option></select></label>
+      <label>Encryption <select id="f-kex"><option value="">any</option><option value="pq">post-quantum</option><option value="classical">classical</option><option value="down">no answer</option></select></label>
       <label>Search <input id="f-text" type="search"></label>
-      <label><input id="f-gaps" type="checkbox"> only sites that haven’t switched</label>
     </div>
-    <p class="count" id="f-count"></p>
     <div class="table-wrap">
       <table id="t3" class="sites">
-        <thead><tr><th>Organization</th><th>Site</th><th>What a browser gets</th><th>If the visitor asks for classical first</th><th>Keys in the certificate chain</th></tr></thead>
+        <thead><tr><th>Site</th><th>What a browser gets</th><th>If the visitor asks for classical first</th><th>Keys in the certificate chain</th></tr></thead>
         <tbody></tbody>
       </table>
     </div>
-    <p class="key"><svg class="mark" viewBox="0 0 9 9"><rect width="9" height="9" fill="#146b49"/></svg>post-quantum <svg class="mark" viewBox="0 0 9 9" style="margin-left:10px"><rect x=".6" y=".6" width="7.8" height="7.8" fill="#fff" stroke="#6b776e" stroke-width="1.2"/></svg>classical. Names with <span class="m">MLKEM</span> in them are post-quantum: they run a classical method and the new one together. The fourth column is a stricter test, to see whether the site insists on post-quantum even for a visitor who asks for classical first. The keys run from the site’s own certificate up to the root that browsers trust.</p>
-  </div>
-  <div class="card">
-    <div class="controls">
-      <label>Search <input id="t-text" type="search"></label>
-      <label>Encryption <select id="t-kex"><option value="">any</option><option value="pq">post-quantum</option><option value="classical">classical</option><option value="down">no answer</option></select></label>
-    </div>
-    <p class="count" id="t-count"></p>
-    <div class="table-wrap">
-      <table id="t4" class="sites">
-        <thead><tr><th class="num">Rank</th><th>Domain</th><th>What a browser gets</th><th>If the visitor asks for classical first</th><th>Keys in the certificate chain</th></tr></thead>
-        <tbody></tbody>
-      </table>
-    </div>
-    <p class="key"><button id="t-more" class="linkbtn" hidden></button></p>
+    <p class="key"><span id="f-count"></span> <button id="f-more" class="linkbtn" hidden></button></p>
+    <p class="key"><svg class="mark" viewBox="0 0 9 9"><rect width="9" height="9" fill="#146b49"/></svg>post-quantum <svg class="mark" viewBox="0 0 9 9" style="margin-left:10px"><rect x=".6" y=".6" width="7.8" height="7.8" fill="#fff" stroke="#6b776e" stroke-width="1.2"/></svg>classical. Names with <span class="m">MLKEM</span> in them are post-quantum: they run a classical method and the new one together. The third column is a stricter test, whether the site insists on post-quantum even for a visitor who asks for classical first. The keys run from the site’s own certificate up to the root that browsers trust.</p>
   </div>
 </section>
 
@@ -280,31 +256,27 @@
   <div>
     <h2>How I measured it</h2>
     <ul>
-      <li>One program connects to each site three ways, each time to the same server address.</li>
       <li>What a browser gets: I offer post-quantum and classical together, as a current browser does, and record which the site picks. If it picks classical, I connect again offering only post-quantum. A site “can do it” if either connection ends on post-quantum.</li>
-      <li>If the visitor asks for classical first: the same connection with a classical method listed first, made with OpenSSL (<code>s_client -groups X25519:X25519MLKEM768:…</code>).</li>
-      <li>The certificate: I read the key of every certificate up to the root. Then I make one connection that accepts only the post-quantum signature standard (<code>-sigalgs mldsa65:mldsa44:mldsa87</code>). Only a site with a post-quantum certificate can complete it.</li>
-      <li>The post-quantum methods I offer are <span class="m">X25519MLKEM768</span>, <span class="m">SecP256r1MLKEM768</span> and <span class="m">SecP384r1MLKEM1024</span>.</li>
+      <li>If the visitor asks for classical first: the same connection with a classical method listed first (<code>openssl s_client -groups X25519:X25519MLKEM768:…</code>).</li>
+      <li>The certificate: I read the key of every certificate up to the root, then make one connection that accepts only post-quantum signatures (<code>-sigalgs mldsa65:mldsa44:mldsa87</code>).</li>
       <li>The scanner is <span data-f="scanner"></span>. It runs every day at 06:17 UTC.</li>
     </ul>
   </div>
   <div>
     <h2>What this doesn’t show</h2>
     <ul>
-      <li>Each scan runs from one place (<span data-f="vantage"></span>) and tests one server address per site. Large sites answer differently by region. On 3 December two scans from different networks agreed within 0.2 percentage points on every figure for the top 1,000.</li>
-      <li>I picked the company sites myself. They are a sample, not an audit of everything these companies run.</li>
-      <li><span data-f="down"></span> Most are names used behind the scenes, such as <code>akamaiedge.net</code>, with no website to visit. They are left out of the percentages.</li>
+      <li>Each scan runs from one place (<span data-f="vantage"></span>) and tests one server address per site. Large sites answer differently by region. On 3 December two scans from different networks agreed within 0.2 percentage points for the top 1,000.</li>
+      <li>I picked the company sites myself. They are a sample, not an audit.</li>
+      <li><span data-f="down"></span> Most are names used behind the scenes, such as <code>akamaiedge.net</code>. They are left out of the percentages.</li>
       <li>A bare domain and its <code>www.</code> address can differ. On 3 December <code>amazon.com</code> gave classical and <code>www.amazon.com</code> gave post-quantum.</li>
-      <li>A site that gives classical to a visitor who asks for it first is not broken. Browsers ask for post-quantum.</li>
-      <li>Websites only. Email, remote login, VPNs and internal systems are not covered.</li>
+      <li>Websites only. Email, remote login and VPNs are not covered.</li>
     </ul>
   </div>
   <div>
     <h2>Sources and data</h2>
     <ul>
       <li>The <a href="https://media.defense.gov/2026/Dec/01/2004039413/-1/-1/0/CSA_Immediate_Actions_Push_Toward_PQC.PDF">NSA advisory</a>, and reporting on it and the companies’ statement by <a href="https://breakingdefense.com/2026/12/nsa-urges-immediate-shift-to-post-quantum-encryption-for-national-security-systems/">Breaking Defense</a>, <a href="https://www.securityweek.com/governments-tech-giants-urge-faster-transition-to-post-quantum-cryptography/">SecurityWeek</a> and <a href="https://www.aljazeera.com/economy/2026/12/3/tech-giants-urge-shift-to-post-quantum-encryption-after-us-govt-warning">Al Jazeera</a>.</li>
-      <li>The standards: <a href="https://www.rfc-editor.org/rfc/rfc8446">TLS 1.3</a>, <a href="https://csrc.nist.gov/pubs/fips/203/final">ML-KEM</a> (key exchange), <a href="https://csrc.nist.gov/pubs/fips/204/final">ML-DSA</a> (signatures), the <a href="https://datatracker.ietf.org/doc/draft-ietf-tls-ecdhe-mlkem/">combined key exchanges</a> and <a href="https://datatracker.ietf.org/doc/draft-ietf-tls-mldsa/">ML-DSA in TLS</a>.</li>
-      <li>Certificate plans: <a href="https://www.chromium.org/Home/chromium-security/post-quantum-auth-roadmap/">Chromium’s roadmap</a> and <a href="https://letsencrypt.org/2026/06/03/pq-certs">Let’s Encrypt’s post</a>.</li>
+      <li>The standards: <a href="https://www.rfc-editor.org/rfc/rfc8446">TLS 1.3</a>, <a href="https://csrc.nist.gov/pubs/fips/203/final">ML-KEM</a> (key exchange), <a href="https://csrc.nist.gov/pubs/fips/204/final">ML-DSA</a> (signatures) and the <a href="https://datatracker.ietf.org/doc/draft-ietf-tls-ecdhe-mlkem/">combined key exchanges</a>.</li>
       <li>The <a href="https://www.ndss-symposium.org/ndss-paper/tranco-a-research-oriented-top-sites-ranking-hardened-against-manipulation/">Tranco ranking</a>; I use <a data-f="tranco-link" href="https://tranco-list.eu/">its list</a> of the top 1,000.</li>
       <li>The scanner, the list of sites and every daily result are <a href="https://github.com/krisselberg/pq-auth-gap">on GitHub</a>. <code>go run ./cmd/pqscan</code> repeats the scan in about three minutes.</li>
     </ul>
@@ -364,7 +336,7 @@ const WHAT = {
   "www.cloudflare.com": "company website", "dash.cloudflare.com": "dashboard sign-in", "api.cloudflare.com": "Cloudflare API", "developers.cloudflare.com": "documentation",
   "www.google.com": "Google Search", "accounts.google.com": "Google sign-in", "oauth2.googleapis.com": "Google login tokens", "generativelanguage.googleapis.com": "Gemini API",
   "developers.google.com": "developer site", "storage.googleapis.com": "Google Cloud file storage",
-  "www.microsoft.com": "company website", "login.microsoftonline.com": "Microsoft 365 and Azure sign-in", "login.live.com": "personal Microsoft account sign-in",
+  "www.microsoft.com": "company website", "login.microsoftonline.com": "Microsoft 365 and Azure sign-in", "login.live.com": "personal Microsoft sign-in",
   "graph.microsoft.com": "Microsoft 365 API", "management.azure.com": "Azure management API", "api.github.com": "GitHub API", "github.com": "GitHub",
   "learn.microsoft.com": "documentation", "portal.azure.com": "Azure portal", "outlook.office365.com": "Outlook email",
   "openai.com": "company website", "chatgpt.com": "ChatGPT", "auth.openai.com": "OpenAI sign-in", "api.openai.com": "OpenAI API", "platform.openai.com": "developer platform",
@@ -373,7 +345,7 @@ const WHAT = {
 };
 const KIND = { marketing: "main website", auth: "sign-in", api: "API", developer: "developer site", storage: "storage or email", gov: "government" };
 const what = (r) => WHAT[r.host] || KIND[r.role] || "";
-let D = null, trancoShown = 50;
+let D = null, shown = 10;
 
 // One line of a bar figure: a name, a bar and a large count.
 function rankRow({ name, share, big, small, focal, gap, title }) {
@@ -383,7 +355,7 @@ function rankRow({ name, share, big, small, focal, gap, title }) {
     <span class="rank-count"><strong>${esc(big)}</strong> ${esc(small)}</span>
   </div>`;
 }
-const caseItem = (host, text, pill) => `<div class="case"><span class="case-host">${esc(host)}</span>${text ? `<span class="case-what">${esc(text)}</span>` : ""}${pill}</div>`;
+const caseItem = (host, text, pill) => `<div class="case"><span><span class="case-host">${esc(host)}</span>${text ? `<span class="case-what">${esc(text)}</span>` : ""}</span>${pill}</div>`;
 
 function companies() {
   const sig = D.results.filter((r) => r.cohort === "signatory" && r.reachable);
@@ -411,36 +383,35 @@ function companies() {
     clean.length ? `${esc(names)} had switched every site I tested.` : "",
     rest ? `${esc(rest)}.` : "",
     gov.length ? `Government is ${word(gov.length)} sites, the NSA’s and CISA’s included.` : "",
-    "Nothing here is broken today. No quantum computer can break these connections yet. The risk is traffic recorded now and decrypted years later, which is why sign-in pages matter most.",
+    "Nothing here is broken today: no quantum computer can break these connections yet. The risk is traffic recorded now and decrypted years later.",
   ].filter(Boolean).join(" ");
 
   const shown = missed.length ? missed : sig.filter((r) => r.role === "auth");
   $("cases-companies").innerHTML =
-    shown.map((r) => caseItem(r.host, cap(what(r)), kexVerdict(r) +
-      (kexState(r) === "forced" ? `<span class="case-more">It switches to ${esc(r.kex_pq_only)} only for a visitor who refuses everything else, which browsers don’t do.</span>` : ""))).join("") +
-    `<figcaption>${missed.length ? `The ${word(missed.length)} company sites that haven’t switched` : "The companies’ sign-in pages"}, and the method a current browser gets from each. <a href="#sites">See every site</a></figcaption>`;
+    shown.map((r) => caseItem(r.host, cap(what(r)), kexVerdict(r))).join("") +
+    `<figcaption>${missed.length ? `The ${word(missed.length)} company sites that haven’t switched` : "The companies’ sign-in pages"}, and what a current browser gets from each. <a href="#sites" data-group="signatory">See every site</a></figcaption>`;
 }
 
 function web() {
   const t = D.results.filter((r) => r.cohort === "tranco1k"), s = D.summary.tranco1k;
   if (!t.length || !s) return;
-  const buckets = Array.from({ length: 10 }, (_, b) => {
-    const rows = t.filter((r) => r.rank > b * 100 && r.rank <= (b + 1) * 100 && r.reachable);
+  const buckets = [[1, 100], [101, 250], [251, 500], [501, 1000]].map(([lo, hi]) => {
+    const rows = t.filter((r) => r.rank >= lo && r.rank <= hi && r.reachable);
     const n = rows.filter((r) => r.pq_kex_supported).length;
-    return { name: `${num(b * 100 + 1)}–${num((b + 1) * 100)}`, n, of: rows.length, share: rows.length ? n / rows.length : 0 };
+    return { name: lo === 1 ? `Top ${hi}` : `${num(lo)}–${num(hi)}`, n, of: rows.length, share: rows.length ? n / rows.length : 0 };
   });
   const overall = s.pct_pq_kex_supported, top = buckets[0].share * 100;
   const tail = Math.abs(top - overall) < 8 ? "The top 100 are no further along." : top > overall ? "The top 100 are further along." : "The top 100 are behind.";
   $("h-web").textContent = `${Math.round(overall)}% of the ${num(s.targets)} most popular domains can do it. ${tail}`;
-  $("deck-web").innerHTML = `${num(s.targets - s.reachable)} of them didn’t answer; most of those are names used behind the scenes, with no website to visit. Of the ${num(s.reachable)} that did, ${num(s.pq_kex_supported)} can do post-quantum encryption. The share, from the most popular hundred down:`;
+  $("deck-web").innerHTML = `${num(s.targets - s.reachable)} of them didn’t answer; most of those are names used behind the scenes, with no website to visit. Of the ${num(s.reachable)} that did, ${num(s.pq_kex_supported)} end on post-quantum encryption when a visitor offers it. The share by rank:`;
   $("rank-web").innerHTML = buckets.map((b, i) => rankRow({
     name: b.name, share: b.share, big: `${Math.round(b.share * 100)}%`, small: "", focal: i === 0, title: `${b.n} of the ${b.of} that answered`,
   })).join("");
 
-  const laggards = t.filter((r) => r.reachable && !r.pq_kex_negotiated).sort((a, b) => a.rank - b.rank).slice(0, 7);
+  const laggards = t.filter((r) => r.reachable && !r.pq_kex_negotiated).sort((a, b) => a.rank - b.rank).slice(0, 5);
   $("cases-web").innerHTML =
     laggards.map((r) => caseItem(r.host, `Ranked ${num(r.rank)}`, kexVerdict(r))).join("") +
-    `<figcaption>The highest-ranked domains that haven’t switched, as the list gives them. A company’s <span class="m">www.</span> address can answer differently. <a href="#sites">Search all ${num(s.targets)}</a></figcaption>`;
+    `<figcaption>The highest-ranked domains that haven’t switched. A <span class="m">www.</span> address can answer differently. <a href="#sites" data-group="tranco1k">Search all ${num(s.targets)}</a></figcaption>`;
 }
 
 function certs() {
@@ -448,19 +419,15 @@ function certs() {
   $("h-certs").textContent = s.pq_auth_ready === 0
     ? "No site has a post-quantum certificate. Nobody issues one yet."
     : `${cap(word(s.pq_auth_ready))} ${s.pq_auth_ready === 1 ? "site now has" : "sites now have"} a post-quantum certificate.`;
-  const types = Object.entries(s.leaf_key_types).filter(([k]) => k).sort((a, b) => b[1] - a[1]);
-  const max = Math.max(1, ...types.map(([, n]) => n));
-  $("rank-certs").innerHTML = types.map(([k, n]) => rankRow({ name: k.replace("ECDSA ", ""), share: n / max, big: num(n), small: "sites" })).join("") +
-    rankRow({ name: "Post-quantum", share: s.pq_auth_ready / max, big: num(s.pq_auth_ready), small: "sites", focal: true, gap: true });
-  $("note-certs").innerHTML = `RSA and the P- keys are both classical; the number is the key size. Fixing secrecy first was the right order: traffic recorded today can be decrypted later, while a forged certificate works only once the quantum computer exists. But replacing every certificate takes years, and it can’t start yet. ${num(s.chain_p256_or_rsa2048)} of the ${num(s.reachable)} sites (${s.pct_chain_p256_or_rsa2048.toFixed(1)}%) rely on a P-256 or RSA-2048 key, the two smallest in common use, somewhere in their chain.`;
+  $("note-certs").innerHTML = `Fixing secrecy first was the right order: traffic recorded today can be decrypted later, while a forged certificate works only once the quantum computer exists. But replacing every certificate takes years, and it can’t start yet.`;
 
   const pick = D.results.find((r) => r.host === "www.nsa.gov" && r.reachable && r.chain_key_types) || D.results.find((r) => r.reachable && r.chain_key_types);
   if (!pick) return;
   const keys = pick.chain_key_types.split(" > ");
-  const label = (i) => i === 0 ? "The site’s own certificate" : i === keys.length - 1 && pick.cert_verified ? "The root certificate, which browsers trust" : "A certificate that vouches for the one above";
+  const label = (i) => i === 0 ? "The site’s own certificate" : i === keys.length - 1 && pick.cert_verified ? "The root, which browsers trust" : "Vouches for the one above";
   $("cases-certs").innerHTML =
     keys.map((k, i) => caseItem(k, label(i), verdict(pick.pq_auth_ready, pick.pq_auth_ready ? "Post-quantum" : "Classical"))).join("") +
-    `<figcaption>The certificates behind ${esc(pick.host)}. Each one is signed by the next, up to a root that browsers trust. Every one of them would need replacing.${pick.host === "www.nsa.gov" ? " Even the NSA’s own site can’t have a post-quantum one yet." : ""}</figcaption>`;
+    `<figcaption>The keys in the certificates behind ${esc(pick.host)}. Every one would need replacing.${pick.host === "www.nsa.gov" ? " Even the NSA’s own site can’t have a post-quantum one yet." : ""}</figcaption>`;
 }
 
 function table1() {
@@ -475,35 +442,25 @@ function table1() {
     row("Give a current browser post-quantum encryption", share("pq_kex_negotiated", "pct_pq_kex_negotiated")),
     row("Insist on it even when the visitor asks for classical first", share("server_prefers_pq", "pct_server_prefers_pq")),
     row("Have a post-quantum certificate", share("pq_auth_ready", "pct_pq_auth_ready"), true),
-    row("Have a P-256 or RSA-2048 key in their own certificate", share("leaf_p256_or_rsa2048", "pct_leaf_p256_or_rsa2048")),
-    row("Have a P-256 or RSA-2048 key anywhere in the certificate chain", share("chain_p256_or_rsa2048", "pct_chain_p256_or_rsa2048")),
+    row("Rely on a P-256 or RSA-2048 key, the two smallest in common use", share("chain_p256_or_rsa2048", "pct_chain_p256_or_rsa2048")),
   ].join("");
 }
 
-function table3() {
-  const fc = $("f-cohort").value, fo = $("f-org").value, fr = $("f-role").value, ft = $("f-text").value.trim().toLowerCase(), gapsOnly = $("f-gaps").checked;
-  const rows = D.results.filter((r) => (r.cohort === "signatory" || r.cohort === "gov")
-    && (!fc || r.cohort === fc) && (!fo || r.org === fo) && (!fr || r.role === fr)
-    && (!ft || r.host.includes(ft) || r.org.toLowerCase().includes(ft))
-    && (!gapsOnly || (r.reachable && !r.pq_kex_negotiated)));
-  $("f-count").textContent = `${rows.length} site${rows.length === 1 ? "" : "s"} shown.`;
-  let last = null;
-  $("t3").tBodies[0].innerHTML = rows.map((r) => {
-    const sep = last !== null && last !== r.org; last = r.org;
-    return `<tr${sep ? ' class="sep"' : ""}><td class="nowrap">${esc(r.org)}</td><td>${mono(r.host)}${r.cohort === "gov" ? "" : `<span class="what">${esc(what(r))}</span>`}</td><td class="nowrap">${pickedA(r)}</td><td class="nowrap">${pickedB(r)}</td><td>${pathKeys(r)}</td></tr>`;
-  }).join("") || `<tr><td colspan="5" class="dim">No sites match.</td></tr>`;
-}
+const siteNote = (r) => r.cohort === "tranco1k"
+  ? `Ranked ${num(r.rank)}${r.reachable && r.probed_host !== r.host ? ", answered at www." : ""}`
+  : r.cohort === "gov" ? r.org : `${r.org} · ${what(r)}`;
 
-function table4() {
-  const ft = $("t-text").value.trim().toLowerCase(), fk = $("t-kex").value;
+function sites() {
+  const fg = $("f-group").value, fk = $("f-kex").value, ft = $("f-text").value.trim().toLowerCase();
   const st = (r) => kexState(r) === "forced" ? "classical" : kexState(r);
-  const rows = D.results.filter((r) => r.cohort === "tranco1k" && (!ft || r.host.includes(ft)) && (!fk || st(r) === fk));
-  $("t-count").textContent = `The 1,000 most popular domains. Showing ${num(Math.min(trancoShown, rows.length))} of ${num(rows.length)}.`;
-  $("t4").tBodies[0].innerHTML = rows.slice(0, trancoShown).map((r) =>
-    `<tr><td class="num">${r.rank}</td><td>${mono(r.host)}${r.reachable && r.probed_host !== r.host ? ` <span class="dim">at www</span>` : ""}</td><td class="nowrap">${pickedA(r)}</td><td class="nowrap">${pickedB(r)}</td><td>${pathKeys(r)}</td></tr>`
-  ).join("") || `<tr><td colspan="5" class="dim">No domains match.</td></tr>`;
-  $("t-more").hidden = rows.length <= trancoShown;
-  $("t-more").textContent = `Show all ${num(rows.length)}`;
+  const rows = D.results.filter((r) => (!fg || r.cohort === fg) && (!fk || st(r) === fk)
+    && (!ft || r.host.includes(ft) || (r.org || "").toLowerCase().includes(ft)));
+  $("f-count").textContent = rows.length > shown ? `Showing ${num(shown)} of ${num(rows.length)}.` : rows.length ? `${num(rows.length)} site${rows.length === 1 ? "" : "s"}.` : "";
+  $("t3").tBodies[0].innerHTML = rows.slice(0, shown).map((r) =>
+    `<tr><td>${mono(r.host)}<span class="what">${esc(siteNote(r))}</span></td><td class="nowrap">${pickedA(r)}</td><td class="nowrap">${pickedB(r)}</td><td>${pathKeys(r)}</td></tr>`
+  ).join("") || `<tr><td colspan="4" class="dim">No sites match.</td></tr>`;
+  $("f-more").hidden = rows.length <= shown;
+  $("f-more").textContent = `Show all ${num(rows.length)}`;
 }
 
 function init(data) {
@@ -516,17 +473,24 @@ function init(data) {
   if (tr) fill("down", `${num(tr.targets - tr.reachable)} of the top ${num(tr.targets)} domains did not answer at the bare domain or at <code>www.</code>`);
   if (data.tranco_list_id) document.querySelectorAll('[data-f="tranco-link"]').forEach((a) => a.href = `https://tranco-list.eu/list/${encodeURIComponent(data.tranco_list_id)}/1000`);
   companies(); web(); certs(); table1();
-  const sg = data.results.filter((r) => r.cohort === "signatory" || r.cohort === "gov");
-  $("f-org").innerHTML = `<option value="">any</option>` + [...new Set(sg.map((r) => r.org))].map((v) => `<option>${esc(v)}</option>`).join("");
-  $("f-role").innerHTML = `<option value="">any</option>` + [...new Set(sg.filter((r) => r.cohort === "signatory").map((r) => r.role))].map((v) => `<option value="${esc(v)}">${esc(KIND[v] || v)}</option>`).join("");
-  ["f-cohort", "f-org", "f-role", "f-gaps"].forEach((id) => $(id).onchange = table3);
-  $("f-text").oninput = table3;
-  table3();
-  $("t-text").oninput = () => { trancoShown = 50; table4(); };
-  $("t-kex").onchange = () => { trancoShown = 50; table4(); };
-  $("t-more").onclick = () => { trancoShown = Infinity; table4(); };
-  table4();
+  const again = () => { shown = 10; sites(); };
+  $("f-group").onchange = again;
+  $("f-kex").onchange = again;
+  $("f-text").oninput = again;
+  $("f-more").onclick = () => { shown = Infinity; sites(); };
+  sites();
 }
+
+// A card's "see every site" link opens the table on that card's group.
+document.addEventListener("click", (e) => {
+  const a = e.target.closest("a[data-group]");
+  if (!a || !D) return;
+  $("f-group").value = a.dataset.group;
+  $("f-kex").value = "";
+  $("f-text").value = "";
+  shown = 10;
+  sites();
+});
 
 // config.js can point the page at results kept somewhere else.
 const DATA_URL = window.PQ_DATA_URL || "./latest.json";
