@@ -34,7 +34,8 @@
   h3 { font-size: 17px; margin: 22px 0 4px; font-style: italic; font-weight: 400; }
   p { margin: 0 0 12px; }
   .abstract { margin: 28px 0 0; padding: 14px 0 4px; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
-  .abstract b { font-variant: small-caps; letter-spacing: 0.04em; font-weight: 700; }
+  .abstract p:first-child > b:first-child { font-variant: small-caps; letter-spacing: 0.04em; }
+  .abstract p { margin-bottom: 10px; }
   code, .m { font-family: var(--mono); font-size: 0.82em; }
   pre { font: 13px/1.5 var(--mono); background: #f6f6f4; padding: 10px 12px; overflow-x: auto; margin: 6px 0 14px; }
   ul, ol { margin: 0 0 12px; padding-left: 1.3em; }
@@ -85,82 +86,88 @@
 
 <header class="text">
   <h1>Everyone turned on post-quantum TLS, and it's the wrong half</h1>
-  <p class="subtitle">Key exchange and certificates on <span data-f="n-all">1,059</span> public hosts, measured daily</p>
+  <p class="subtitle">A daily check of <span data-f="n-all">1,059</span> websites for encryption that can survive a quantum computer</p>
   <p class="byline">Kris Selberg</p>
   <p class="byline">Latest scan: <span id="scan-date">loading</span>. First scan: 3 December 2026.</p>
   <p class="byline"><a href="https://github.com/krisselberg/pq-auth-gap">Code</a>, <a href="./latest.json">latest results (JSON)</a>, <a href="https://github.com/krisselberg/pq-auth-gap/tree/main/data">every daily scan (CSV)</a></p>
 
   <div class="abstract">
-    <p><b>Abstract.</b> On 2 December 2026 the NSA published an advisory on moving to post-quantum cryptography, and eight large technology companies signed a statement in support.<sup><a href="#r1">[1,</a> <a href="#r2">2]</a></sup> A TLS 1.3 handshake<sup><a href="#r3">[3]</a></sup> does two jobs: the key exchange keeps the session secret, and the certificate proves who the server is. I scan those eight companies, nine U.S. government sites and the Tranco top 1,000<sup><a href="#r8">[8]</a></sup> every day to see how far each job has moved. The first job is under way but not finished, even among the signers. In the latest scan <span data-f="abs-gap"></span>, and <span data-f="abs-tranco"></span> of the Tranco domains that answered can do one. The second job has not started and cannot start yet: as far as I can tell no public certificate authority issues post-quantum certificates for the web.<sup><a href="#r9">[9,</a> <a href="#r10">10]</a></sup> <span data-f="abs-auth"></span>, and <span data-f="abs-small"></span> have a P-256 or RSA-2048 key somewhere between the leaf certificate and the root.</p>
+    <p><b>Summary.</b> Almost all encryption on the web rests on two kinds of math, RSA and elliptic curves. A large enough quantum computer could break both. I call these methods <i>classical</i>. Their replacements are called <i>post-quantum</i>. On 2 December 2026 the NSA published an advisory on moving to post-quantum cryptography, and eight large technology companies signed a statement in support.<sup><a href="#r1">[1,</a> <a href="#r2">2]</a></sup> The next day I checked those companies' own sites. I now check them every day.</p>
+    <p>When your browser opens a secure connection to a site, the connection does two jobs.<sup><a href="#r3">[3]</a></sup> The <i>key exchange</i> agrees on a secret key, so nobody in between can read the traffic. The <i>certificate</i> proves you reached the real site and not an impostor. Each job needs its own post-quantum replacement.</p>
+    <p><b>The key exchange is under way but not finished, even among the signers.</b> In the latest scan <span data-f="abs-gap"></span>. Among the 1,000 most popular domains,<sup><a href="#r8">[8]</a></sup> <span data-f="abs-tranco"></span> of those that answered can do a post-quantum key exchange.</p>
+    <p><b>Certificates have not started and cannot start yet.</b> As far as I can tell, none of the certificate authorities (the companies that issue certificates) offers a post-quantum one for websites.<sup><a href="#r9">[9,</a> <a href="#r10">10]</a></sup> <span data-f="abs-auth"></span>.</p>
   </div>
 </header>
 
 <section>
-  <h2 class="text"><span class="n">1</span>Results</h2>
-  <div class="scroll">
-  <table id="t1">
-    <caption><b>Table 1.</b> Summary by group of hosts. Percentages are shares of the hosts that answered on port 443.</caption>
-    <thead><tr><th></th><th class="num">Signatories</th><th class="num">.gov</th><th class="num">Tranco top 1,000</th><th class="num">All</th></tr></thead>
-    <tbody></tbody>
-  </table>
+  <h2 class="text"><span class="n">1</span>What I found</h2>
+
+  <div class="text">
+    <h3>The eight companies that signed</h3>
+    <div id="gaps"></div>
+    <p>Nothing here is broken today. No quantum computer can break these connections yet. The risk with a classical key exchange is that someone records the traffic now and decrypts it years later, which is why sign-in pages matter most.</p>
   </div>
-  <p class="note">The zero for post-quantum certificates is expected: no public certificate authority issues them yet (Section 5). The row is here to show when that changes.</p>
 
   <figure>
     <div class="scroll"><div id="fig1"></div></div>
-    <figcaption><b>Figure 1.</b> One square per host, for the eight signatories and the government sites. Left: the key exchange group the server picks when a client offers hybrid and classical groups together. Right: the certificate.
+    <figcaption><b>Figure 1.</b> One square per site, for the eight companies and the government sites. Left: the key exchange a current browser gets. Right: the certificate.
       <span class="nowrap"><svg class="mark" viewBox="0 0 9 9"><rect width="9" height="9" fill="#257de0"/></svg>post-quantum,</span>
-      <span class="nowrap"><svg class="mark" viewBox="0 0 9 9"><rect x=".6" y=".6" width="7.8" height="7.8" fill="#fff" stroke="#257de0" stroke-width="1.2"/><path d="M0 9V0l9 9z" fill="#257de0"/></svg>post-quantum only if the client offers nothing else,</span>
+      <span class="nowrap"><svg class="mark" viewBox="0 0 9 9"><rect x=".6" y=".6" width="7.8" height="7.8" fill="#fff" stroke="#257de0" stroke-width="1.2"/><path d="M0 9V0l9 9z" fill="#257de0"/></svg>post-quantum only if the visitor refuses everything else,</span>
       <span class="nowrap"><svg class="mark" viewBox="0 0 9 9"><rect x=".6" y=".6" width="7.8" height="7.8" fill="#fff" stroke="#555" stroke-width="1.2"/></svg>classical.</span>
-      Hover over a square for the host.</figcaption>
+      Hover over a square for the site.</figcaption>
   </figure>
 
-  <div class="text">
-    <h3>Signatory hosts without post-quantum key exchange</h3>
-    <div id="gaps"></div>
+  <div class="text"><h3>All the numbers</h3></div>
+  <div class="scroll">
+  <table id="t1">
+    <caption><b>Table 1.</b> Results for each group of sites. Percentages are shares of the sites that answered.</caption>
+    <thead><tr><th></th><th class="num">The 8 companies</th><th class="num">.gov</th><th class="num">Top 1,000 domains</th><th class="num">All</th></tr></thead>
+    <tbody></tbody>
+  </table>
   </div>
+  <p class="note">The zero for post-quantum certificates is expected, because nobody issues them yet (Section 5). The row is here to show when that changes. P-256 and RSA-2048 are the two smallest key sizes in common use.</p>
 
   <figure>
     <div class="scroll"><div id="fig2"></div></div>
-    <figcaption><b>Figure 2.</b> Share of Tranco domains that can do post-quantum key exchange, by rank, in groups of 100. Each bar counts only the domains in that group that answered; hover for the counts.</figcaption>
+    <figcaption><b>Figure 2.</b> Share of the top 1,000 domains that can do a post-quantum key exchange, by popularity rank, in groups of 100. The most popular domains are not much further along than the rest. Each bar counts only the domains that answered; hover for the counts.</figcaption>
   </figure>
 
   <div class="scroll">
   <table id="t2" class="narrow">
-    <caption><b>Table 2.</b> Public keys in leaf certificates and trusted roots, and the key exchange group picked in Probe A, for all hosts that answered.</caption>
-    <thead><tr><th>Leaf key</th><th class="num">Hosts</th><th>Root key</th><th class="num">Hosts</th><th>Group picked</th><th class="num">Hosts</th></tr></thead>
+    <caption><b>Table 2.</b> The exact key types and key exchanges seen, for all sites that answered.</caption>
+    <thead><tr><th>Key in the site's certificate</th><th class="num">Sites</th><th>Key in the root certificate</th><th class="num">Sites</th><th>Key exchange a browser gets</th><th class="num">Sites</th></tr></thead>
     <tbody></tbody>
   </table>
   </div>
-  <p class="note">The root is known only for hosts whose certificate verified against the scanner's trust store. A group of "RSA" means TLS 1.2 with RSA key transport and no key exchange group.</p>
+  <p class="note">How to read the names. <span class="m">X25519MLKEM768</span>, <span class="m">SecP256r1MLKEM768</span> and <span class="m">SecP384r1MLKEM1024</span> are post-quantum key exchanges. Each one runs a classical method and the new ML-KEM method<sup><a href="#r4">[4,</a> <a href="#r6">6]</a></sup> together, so it is at least as safe as before. <span class="m">X25519</span>, <span class="m">P-256</span>, <span class="m">P-384</span> and <span class="m">P-521</span> are classical. For certificates, RSA and ECDSA are both classical, and the number is the key size. "RSA" as a key exchange is an older, weaker setup with no key exchange step of its own. A site's certificate is signed by another certificate, and so on up to a root that browsers trust; the root is known only where that chain checked out.</p>
 </section>
 
 <section>
-  <h2 class="text"><span class="n">2</span>Hosts</h2>
+  <h2 class="text"><span class="n">2</span>Every site</h2>
   <div class="controls" style="margin-top:14px">
-    <label>Group <select id="f-cohort"><option value="">Signatories and .gov</option><option value="signatory">Signatories</option><option value="gov">.gov</option></select></label>
+    <label>Group <select id="f-cohort"><option value="">The 8 companies and .gov</option><option value="signatory">The 8 companies</option><option value="gov">.gov</option></select></label>
     <label>Organization <select id="f-org"></select></label>
-    <label>Kind <select id="f-role"></select></label>
-    <label>Host <input id="f-text" type="search" size="14"></label>
-    <label><input id="f-gaps" type="checkbox"> classical key exchange only</label>
+    <label>Kind of site <select id="f-role"></select></label>
+    <label>Search <input id="f-text" type="search" size="14"></label>
+    <label><input id="f-gaps" type="checkbox"> only sites without post-quantum key exchange</label>
   </div>
   <div class="scroll">
   <table id="t3">
-    <caption><b>Table 3.</b> Signatory and government hosts. <span id="f-count"></span></caption>
-    <thead><tr><th>Organization</th><th>Host</th><th>Kind</th><th>Picked, both offered</th><th>Picked, classical first</th><th>Keys, leaf to root</th><th>Issuer</th></tr></thead>
+    <caption><b>Table 3.</b> The eight companies and the government sites. <span id="f-count"></span></caption>
+    <thead><tr><th>Organization</th><th>Site</th><th>Key exchange a browser gets</th><th>If the visitor lists classical first</th><th>Keys in the certificate chain</th><th>Issued by</th></tr></thead>
     <tbody></tbody>
   </table>
   </div>
-  <p class="note">"Both offered" is Probe A and "classical first" is Probe B (Section 4). The host list is my choice of well-known marketing, sign-in, API, developer and storage endpoints. It is a sample, not an audit of everything these organizations run.</p>
+  <p class="note">A filled square is post-quantum and a hollow one is classical. The third column is what a current browser gets. The fourth is a stricter test: a visitor who asks for a classical key exchange first, to see whether the site insists on post-quantum anyway. The keys run from the site's own certificate up to the root. I picked these sites myself: each company's main website, sign-in, API, developer and storage addresses. They are a sample, not an audit of everything these organizations run.</p>
 
   <div class="controls" style="margin-top:34px">
-    <label>Domain <input id="t-text" type="search" size="16"></label>
+    <label>Search <input id="t-text" type="search" size="16"></label>
     <label>Key exchange <select id="t-kex"><option value="">any</option><option value="pq">post-quantum</option><option value="classical">classical</option><option value="down">no answer</option></select></label>
   </div>
   <div class="scroll">
   <table id="t4">
-    <caption><b>Table 4.</b> Tranco top 1,000, list <span data-f="tranco-id"></span>. <span id="t-count"></span></caption>
-    <thead><tr><th class="num">Rank</th><th>Domain</th><th>Picked, both offered</th><th>Picked, classical first</th><th>Keys, leaf to root</th><th>Issuer</th></tr></thead>
+    <caption><b>Table 4.</b> The 1,000 most popular domains (Tranco list <span data-f="tranco-id"></span>). <span id="t-count"></span></caption>
+    <thead><tr><th class="num">Rank</th><th>Domain</th><th>Key exchange a browser gets</th><th>If the visitor lists classical first</th><th>Keys in the certificate chain</th><th>Issued by</th></tr></thead>
     <tbody></tbody>
   </table>
   </div>
@@ -168,56 +175,55 @@
 </section>
 
 <section class="text">
-  <h2><span class="n">3</span>Check a host</h2>
-  <p>This runs the same three probes against any public host, now, from a server in Virginia.</p>
+  <h2><span class="n">3</span>Check a site yourself</h2>
+  <p>Type any public website. A server in Virginia runs the same tests against it now.</p>
   <form id="check-form" class="controls">
-    <label>Host <input id="check-host" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="example.com"></label>
-    <button id="check-btn" type="submit">Run probes</button>
+    <label>Site <input id="check-host" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="example.com"></label>
+    <button id="check-btn" type="submit">Check</button>
   </form>
   <div id="check-result" aria-live="polite"></div>
 </section>
 
 <section class="text">
-  <h2><span class="n">4</span>Method</h2>
-  <p>One Go program runs three probes against each host. All three connect to the same IP address, so they talk to the same server.</p>
-  <h3>Probe A: hybrid and classical groups offered together</h3>
-  <p>Go's <code>crypto/tls</code> offers the three hybrid groups (<code>X25519MLKEM768</code>, <code>SecP256r1MLKEM768</code>, <code>SecP384r1MLKEM1024</code>)<sup><a href="#r4">[4,</a> <a href="#r6">6]</a></sup> with X25519, P-256, P-384 and P-521, and sends key shares for <code>X25519MLKEM768</code> and X25519. I record the group the server picks. If it picks a classical group, I connect again offering only the three hybrids. A host "can do post-quantum key exchange" if either handshake ends on a hybrid group.</p>
-  <h3>Probe B: classical listed first</h3>
-  <p>Go has ignored the order of its group list since version 1.24, so this probe uses OpenSSL, which sends a key share only for the first group listed:</p>
+  <h2><span class="n">4</span>How I measured it</h2>
+  <p>One program connects to each site three ways. All three connections go to the same server address, so they test the same machine. This section is the technical detail.</p>
+  <h3>Test A: what a current browser gets</h3>
+  <p>I connect the way a current browser does, offering post-quantum and classical key exchanges together, and record which one the site picks. In detail: Go's <code>crypto/tls</code> offers the three post-quantum groups (<code>X25519MLKEM768</code>, <code>SecP256r1MLKEM768</code>, <code>SecP384r1MLKEM1024</code>)<sup><a href="#r4">[4,</a> <a href="#r6">6]</a></sup> with X25519, P-256, P-384 and P-521, and sends key shares for <code>X25519MLKEM768</code> and X25519. If the site picks a classical one, I connect again offering only the three post-quantum groups. A site "can do a post-quantum key exchange" if either connection ends on one.</p>
+  <h3>Test B: a visitor who lists classical first</h3>
+  <p>I connect again, this time putting a classical key exchange first, to see whether the site insists on post-quantum anyway. Go has ignored the order of its list since version 1.24, so this test uses OpenSSL, which sends a key share only for the first group listed:</p>
   <pre>openssl s_client -connect $IP:443 -servername $HOST -tls1_3 -brief \
   -groups X25519:X25519MLKEM768:SecP256r1MLKEM768:SecP384r1MLKEM1024:P-256</pre>
-  <p>A server that still ends on a hybrid group has asked for a second round trip to get it.</p>
-  <h3>Probe C: certificates</h3>
-  <p>From the Go handshake I read the key and signature algorithm of each certificate the server sends, then build the path to a trusted root and read the root too. Then I ask for a handshake that can succeed only with an ML-DSA certificate:<sup><a href="#r5">[5,</a> <a href="#r7">7]</a></sup></p>
+  <p>A site that still ends on a post-quantum group has asked for an extra round trip to get it.</p>
+  <h3>Test C: the certificate</h3>
+  <p>I read the key type and signature of each certificate the site sends, then follow the chain up to a root that browsers trust and read that too. Then I make one more connection that refuses every classical signature and accepts only the post-quantum standard, ML-DSA.<sup><a href="#r5">[5,</a> <a href="#r7">7]</a></sup> Only a site with a post-quantum certificate can complete it:</p>
   <pre>openssl s_client -connect $IP:443 -servername $HOST -tls1_3 -brief \
   -sigalgs mldsa65:mldsa44:mldsa87</pre>
-  <p>A host has a post-quantum certificate if that handshake succeeds, or if every certificate on its path has a post-quantum key and signature.</p>
-  <p>The scanner is <span data-f="scanner"></span>. For the Tranco list I probe the listed domain and fall back to <code>www.</code> only if it does not answer.</p>
+  <p>The scanner is <span data-f="scanner"></span>. For the top 1,000 list I try the listed domain and fall back to <code>www.</code> only if it does not answer.</p>
 </section>
 
 <section class="text">
-  <h2><span class="n">5</span>Discussion</h2>
-  <p>The key exchange numbers are the news here. A company can turn post-quantum key exchange on by itself, six of the eight signers have done it on every host I tested, and Table 3 shows where the other two have not.</p>
-  <p>The zero for certificates is not news, and it is not a failing by any one company. As far as I can tell no public certificate authority issues ML-DSA certificates for the web yet, and browsers plan a different design, Merkle Tree Certificates, for 2027.<sup><a href="#r9">[9,</a> <a href="#r10">10]</a></sup> A site owner cannot turn this half on today.</p>
+  <h2><span class="n">5</span>What it means</h2>
+  <p>The key exchange numbers are the news here. A company can turn on a post-quantum key exchange by itself. Six of the eight signers have done it on every site I tested, and Table 3 shows where the other two have not.</p>
+  <p>The zero for certificates is not news, and it is not a failing by any one company. As far as I can tell no certificate authority issues post-quantum certificates for websites yet, and browsers plan a new kind of certificate, called Merkle Tree Certificates, for 2027.<sup><a href="#r9">[9,</a> <a href="#r10">10]</a></sup> A site owner cannot turn this half on today.</p>
   <p>Doing the key exchange first was also the right order. Traffic recorded today can be decrypted years later, once the key exchange can be broken, so that fix could not wait. A forged certificate works only from the day the break exists.</p>
-  <p>The title is about what that order leaves behind. There is no early warning for a broken signature scheme, and replacing every leaf, intermediate and root takes years. If RSA and elliptic curves fail sooner than planned, the key exchange will be ready and the certificates will not.</p>
+  <p>The title is about what that order leaves behind. Nobody gets an early warning when a signature method breaks, and replacing every certificate, from each site's own up to the roots, takes years. If RSA and elliptic curves fail sooner than planned, the key exchange will be ready and the certificates will not.</p>
 </section>
 
 <section class="text">
-  <h2><span class="n">6</span>Limits</h2>
+  <h2><span class="n">6</span>What this does not show</h2>
   <ul>
-    <li>Each scan runs from one place (<span data-f="vantage"></span>) and tests one IP address per host. Large sites answer differently by region. On 3 December two scans from different networks agreed within 0.2 percentage points on every Tranco figure.</li>
-    <li><span data-f="down"></span> Most are names used for infrastructure, such as <code>akamaiedge.net</code>, with no website behind them. They are left out of the percentages.</li>
-    <li>A bare domain and its <code>www.</code> host can differ. On 3 December <code>amazon.com</code> picked X25519 and <code>www.amazon.com</code> picked <code>X25519MLKEM768</code>.</li>
-    <li>"Picked, classical first" is not a vulnerability. Browsers send a post-quantum key share, so a server that picks a classical group there still gives browsers a post-quantum key exchange.</li>
-    <li>Port 443 only. Mail, SSH, VPNs and internal services are not covered.</li>
-    <li>P-256 and RSA-2048 are counted because they are the smallest keys in common use, not because larger classical keys are safe from a quantum computer.</li>
+    <li>Each scan runs from one place (<span data-f="vantage"></span>) and tests one server address per site. Large sites answer differently by region. On 3 December two scans from different networks agreed within 0.2 percentage points on every figure for the top 1,000.</li>
+    <li><span data-f="down"></span> Most are names used behind the scenes, such as <code>akamaiedge.net</code>, with no website to visit. They are left out of the percentages.</li>
+    <li>A bare domain and its <code>www.</code> address can differ. On 3 December <code>amazon.com</code> picked the classical X25519 and <code>www.amazon.com</code> picked the post-quantum <code>X25519MLKEM768</code>.</li>
+    <li>"If the visitor lists classical first" is not a weakness. Browsers ask for post-quantum, so a site that answers with a classical key exchange in that test still gives browsers a post-quantum one.</li>
+    <li>Websites only (port 443). Email, remote login, VPNs and internal systems are not covered.</li>
+    <li>I count P-256 and RSA-2048 because they are the smallest keys in common use, not because larger classical keys are safe from a quantum computer.</li>
   </ul>
 </section>
 
 <section class="text">
-  <h2><span class="n">7</span>Data and reproduction</h2>
-  <p>The scanner, the host list, every daily result and this page are in <a href="https://github.com/krisselberg/pq-auth-gap">the repository</a>. With Go 1.26 and OpenSSL 3.5 or later, <code>go run ./cmd/pqscan</code> repeats the scan in about three minutes. The first scan is kept as <a href="https://github.com/krisselberg/pq-auth-gap/blob/main/data/scan_2026-12-03.csv"><code>data/scan_2026-12-03.csv</code></a>.</p>
+  <h2><span class="n">7</span>Data and how to repeat it</h2>
+  <p>The scanner, the list of sites, every daily result and this page are in <a href="https://github.com/krisselberg/pq-auth-gap">the repository</a>. With Go 1.26 and OpenSSL 3.5 or later, <code>go run ./cmd/pqscan</code> repeats the scan in about three minutes. The first scan is kept as <a href="https://github.com/krisselberg/pq-auth-gap/blob/main/data/scan_2026-12-03.csv"><code>data/scan_2026-12-03.csv</code></a>.</p>
   <p>To cite: Kris Selberg, "Everyone turned on post-quantum TLS, and it's the wrong half," December 2026, <span class="m">https://github.com/krisselberg/pq-auth-gap</span>.</p>
 </section>
 
@@ -237,7 +243,7 @@
   </ol>
 </section>
 
-<footer class="text">Rescanned every day at 06:17 UTC by a GitHub Actions job. MIT license.</footer>
+<footer class="text">Scanned again every day at 06:17 UTC. MIT license.</footer>
 </main>
 
 <script>
@@ -267,18 +273,36 @@ function pickedA(r) {
   const st = kexState(r);
   let s = mark(st) + mono(r.kex_pq_first || "none");
   if (r.tls_version !== "TLS 1.3") s += ` <span class="dim">${esc(r.tls_version)}</span>`;
-  if (st === "forced") s += `<span class="dim wrapnote">${mono(r.kex_pq_only)} if nothing else is offered</span>`;
+  if (st === "forced") s += `<span class="dim wrapnote">${mono(r.kex_pq_only)} only if the visitor refuses everything else</span>`;
   return s;
 }
 function pickedB(r) {
   if (!r.reachable) return "";
   if (r.server_prefers_pq === null || r.server_prefers_pq === undefined) return `<span class="dim">not measured</span>`;
-  if (!r.kex_classical_first) return `<span class="dim">no TLS 1.3</span>`;
+  if (!r.kex_classical_first) return `<span class="dim">old TLS version</span>`;
   return mark(groupState(r.kex_classical_first)) + mono(r.kex_classical_first);
 }
 const shortKeys = (r) => (r.chain_key_types || "").replaceAll("ECDSA ", "").replaceAll("RSA ", "RSA-").replaceAll(" > ", ", ");
 const pathKeys = (r) => r.reachable ? `<span class="nowrap">${mark(r.pq_auth_ready ? "pq" : "classical")}${mono(shortKeys(r))}</span>` : "";
 
+const WHAT = {
+  "www.amazon.com": "Amazon store", "aws.amazon.com": "AWS website", "signin.aws.amazon.com": "AWS sign-in", "sts.amazonaws.com": "AWS login tokens",
+  "dynamodb.us-east-1.amazonaws.com": "AWS database API", "docs.aws.amazon.com": "AWS documentation", "s3.amazonaws.com": "AWS file storage (S3)",
+  "www.anthropic.com": "company website", "claude.ai": "Claude app", "console.anthropic.com": "developer console", "api.anthropic.com": "Claude API", "docs.anthropic.com": "documentation",
+  "www.apple.com": "company website", "appleid.apple.com": "Apple Account sign-in", "idmsa.apple.com": "Apple sign-in service", "api.apple-cloudkit.com": "iCloud API",
+  "developer.apple.com": "developer site", "www.icloud.com": "iCloud",
+  "www.cloudflare.com": "company website", "dash.cloudflare.com": "dashboard sign-in", "api.cloudflare.com": "Cloudflare API", "developers.cloudflare.com": "documentation",
+  "www.google.com": "Google Search", "accounts.google.com": "Google sign-in", "oauth2.googleapis.com": "Google login tokens", "generativelanguage.googleapis.com": "Gemini API",
+  "developers.google.com": "developer site", "storage.googleapis.com": "Google Cloud file storage",
+  "www.microsoft.com": "company website", "login.microsoftonline.com": "Microsoft 365 and Azure sign-in", "login.live.com": "personal Microsoft account sign-in",
+  "graph.microsoft.com": "Microsoft 365 API", "management.azure.com": "Azure management API", "api.github.com": "GitHub API", "github.com": "GitHub",
+  "learn.microsoft.com": "documentation", "portal.azure.com": "Azure portal", "outlook.office365.com": "Outlook email",
+  "openai.com": "company website", "chatgpt.com": "ChatGPT", "auth.openai.com": "OpenAI sign-in", "api.openai.com": "OpenAI API", "platform.openai.com": "developer platform",
+  "www.oracle.com": "company website", "signon.oracle.com": "Oracle sign-in", "login.us-ashburn-1.oraclecloud.com": "Oracle Cloud sign-in", "iaas.us-ashburn-1.oraclecloud.com": "Oracle Cloud API",
+  "cloud.oracle.com": "Oracle Cloud console", "docs.oracle.com": "documentation", "objectstorage.us-ashburn-1.oraclecloud.com": "Oracle Cloud file storage",
+};
+const KIND = { marketing: "main website", auth: "sign-in", api: "API", developer: "developer site", storage: "storage or email", gov: "government" };
+const what = (r) => WHAT[r.host] || KIND[r.role] || "";
 let D = null, trancoShown = 50;
 
 function table1() {
@@ -286,15 +310,15 @@ function table1() {
   const row = (label, f, sep) => `<tr${sep ? ' class="sep"' : ""}><th>${label}</th>${cols.map((s) => `<td class="num">${s ? f(s) : ""}</td>`).join("")}</tr>`;
   const share = (k, p) => (s) => np(s[k], s[p]);
   $("t1").tBodies[0].innerHTML = [
-    row("Hosts scanned", (s) => s.targets.toLocaleString("en-US")),
-    row("Answered on port 443", (s) => s.reachable.toLocaleString("en-US")),
-    row("Negotiated TLS 1.3", (s) => np(s.tls13, s.reachable ? s.tls13 / s.reachable * 100 : 0)),
-    row("Can do post-quantum key exchange", share("pq_kex_supported", "pct_pq_kex_supported"), true),
-    row("Pick it when hybrid and classical groups are both offered", share("pq_kex_negotiated", "pct_pq_kex_negotiated")),
-    row("Pick it when classical is listed first", share("server_prefers_pq", "pct_server_prefers_pq")),
-    row("Post-quantum certificate", share("pq_auth_ready", "pct_pq_auth_ready"), true),
-    row("P-256 or RSA-2048 leaf key", share("leaf_p256_or_rsa2048", "pct_leaf_p256_or_rsa2048")),
-    row("P-256 or RSA-2048 key anywhere from leaf to root", share("chain_p256_or_rsa2048", "pct_chain_p256_or_rsa2048")),
+    row("Sites checked", (s) => s.targets.toLocaleString("en-US")),
+    row("Sites that answered", (s) => s.reachable.toLocaleString("en-US")),
+    row("Use the current version of secure connections (TLS 1.3)", (s) => np(s.tls13, s.reachable ? s.tls13 / s.reachable * 100 : 0)),
+    row("Can do a post-quantum key exchange", share("pq_kex_supported", "pct_pq_kex_supported"), true),
+    row("Give a current browser a post-quantum key exchange", share("pq_kex_negotiated", "pct_pq_kex_negotiated")),
+    row("Insist on it even when the visitor lists classical first", share("server_prefers_pq", "pct_server_prefers_pq")),
+    row("Have a post-quantum certificate", share("pq_auth_ready", "pct_pq_auth_ready"), true),
+    row("Have a P-256 or RSA-2048 key in their own certificate", share("leaf_p256_or_rsa2048", "pct_leaf_p256_or_rsa2048")),
+    row("Have a P-256 or RSA-2048 key anywhere in the certificate chain", share("chain_p256_or_rsa2048", "pct_chain_p256_or_rsa2048")),
   ].join("");
 }
 
@@ -306,7 +330,7 @@ function figure1() {
   const W = LABEL + 2 * panelW + 30, H = TOP + orgs.length * ROW + 4;
   const order = { pq: 0, forced: 1, classical: 2 };
   let g = "";
-  [["Key exchange", kexState, (r) => `${r.host}: picks ${r.kex_pq_first}`],
+  [["Key exchange", kexState, (r) => `${r.host}${WHAT[r.host] ? " (" + WHAT[r.host] + ")" : ""}: ${r.kex_pq_first}`],
    ["Certificate", (r) => r.pq_auth_ready ? "pq" : "classical", (r) => `${r.host}: ${shortKeys(r)}`]].forEach(([title, state, tip], p) => {
     const x0 = LABEL + p * (panelW + 30);
     g += `<text x="${x0}" y="13" font-size="12.5" font-weight="700" fill="#111">${title}</text>`;
@@ -321,7 +345,7 @@ function figure1() {
       g += `<text x="${x0 + rows.length * (S + GAP) + 5}" y="${y + 10.5}" font-size="11.5" fill="#555">${n} of ${rows.length}</text>`;
     });
   });
-  $("fig1").innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="${W}" style="max-width:100%;min-width:520px;height:auto" role="img" aria-label="Key exchange and certificate state for each signatory and government host">${g}</svg>`;
+  $("fig1").innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="${W}" style="max-width:100%;min-width:520px;height:auto" role="img" aria-label="Key exchange and certificate for each company and government site">${g}</svg>`;
 }
 
 function gaps() {
@@ -330,10 +354,11 @@ function gaps() {
   const clean = orgs.filter((o) => sig.filter((r) => r.org === o).every((r) => r.pq_kex_negotiated));
   const items = orgs.filter((o) => !clean.includes(o)).map((o) => {
     const all = sig.filter((r) => r.org === o), bad = all.filter((r) => !r.pq_kex_negotiated);
-    const list = bad.map((r) => `${mono(r.host)} (picks ${esc(r.kex_pq_first)}${r.pq_kex_supported ? `, can do ${esc(r.kex_pq_only)} if nothing else is offered` : ""})`).join(", ");
-    return `<li>${esc(o)}, ${bad.length} of ${all.length} hosts: ${list}.</li>`;
+    const list = bad.map((r) => `<li>${mono(r.host)}, ${esc(what(r))}. It uses the classical ${mono(r.kex_pq_first)}${r.pq_kex_supported ? `, and switches to the post-quantum ${mono(r.kex_pq_only)} only for a visitor who refuses everything else, which browsers do not do` : ""}.</li>`).join("");
+    return `<p>${esc(o)}: ${bad.length} of the ${all.length} sites I tested ${bad.length === 1 ? "gives" : "give"} a current browser a classical key exchange.</p><ul>${list}</ul>`;
   });
-  $("gaps").innerHTML = (clean.length ? `<p>${esc(clean.join(", "))} picked a hybrid group on every host I tested.</p>` : "") + (items.length ? `<ul>${items.join("")}</ul>` : "");
+  const names = clean.length > 1 ? `${clean.slice(0, -1).join(", ")} and ${clean[clean.length - 1]}` : clean.join("");
+  $("gaps").innerHTML = (clean.length ? `<p>${esc(names)} gave a current browser a post-quantum key exchange on every site I tested.</p>` : "") + items.join("");
 }
 
 function figure2() {
@@ -369,12 +394,12 @@ function table3() {
     && (!fc || r.cohort === fc) && (!fo || r.org === fo) && (!fr || r.role === fr)
     && (!ft || r.host.includes(ft) || r.org.toLowerCase().includes(ft))
     && (!gapsOnly || (r.reachable && !r.pq_kex_negotiated)));
-  $("f-count").textContent = `${rows.length} host${rows.length === 1 ? "" : "s"} shown.`;
+  $("f-count").textContent = `${rows.length} site${rows.length === 1 ? "" : "s"} shown.`;
   let last = null;
   $("t3").tBodies[0].innerHTML = rows.map((r) => {
     const sep = last !== null && last !== r.org; last = r.org;
-    return `<tr${sep ? ' class="sep"' : ""}><td class="nowrap">${esc(r.org)}</td><td>${mono(r.host)}</td><td class="dim">${r.cohort === "gov" ? "" : esc(r.role)}</td><td>${pickedA(r)}</td><td>${pickedB(r)}</td><td>${pathKeys(r)}</td><td>${issuer(r)}</td></tr>`;
-  }).join("") || `<tr><td colspan="7" class="dim">No hosts match.</td></tr>`;
+    return `<tr${sep ? ' class="sep"' : ""}><td class="nowrap">${esc(r.org)}</td><td>${mono(r.host)}${r.cohort === "gov" ? "" : `<br><span class="dim">${esc(what(r))}</span>`}</td><td>${pickedA(r)}</td><td>${pickedB(r)}</td><td>${pathKeys(r)}</td><td>${issuer(r)}</td></tr>`;
+  }).join("") || `<tr><td colspan="6" class="dim">No sites match.</td></tr>`;
 }
 
 function table4() {
@@ -398,22 +423,22 @@ function init(data) {
   const sig = data.results.filter((r) => r.cohort === "signatory" && r.reachable), miss = sig.filter((r) => !r.pq_kex_negotiated);
   const byOrg = Object.entries(miss.reduce((m, r) => (m[r.org] = (m[r.org] || 0) + 1, m), {})).sort((a, b) => b[1] - a[1]);
   fill("abs-gap", miss.length
-    ? `${miss.length} of the ${sig.length} signatory hosts picked a classical key exchange (${byOrg.map(([o, n]) => `${n} at ${esc(o)}`).join(", ")})`
-    : `all ${sig.length} signatory hosts picked a post-quantum key exchange`);
+    ? `${miss.length} of the ${sig.length} company sites I test still gave a browser a classical key exchange (${byOrg.map(([o, n]) => `${n} at ${esc(o)}`).join(", ")})`
+    : `all ${sig.length} company sites I test gave a browser a post-quantum key exchange`);
   if (tr) fill("abs-tranco", `${tr.pct_pq_kex_supported.toFixed(1)}%`);
   const R = all.reachable.toLocaleString("en-US");
-  fill("abs-auth", all.pq_auth_ready === 0 ? `As expected, none of the ${R} hosts that answered presents one` : `${all.pq_auth_ready.toLocaleString("en-US")} of the ${R} hosts that answered now present one`);
+  fill("abs-auth", all.pq_auth_ready === 0 ? `As expected, none of the ${R} sites that answered has one` : `${all.pq_auth_ready.toLocaleString("en-US")} of the ${R} sites that answered now have one`);
   fill("abs-small", np(all.chain_p256_or_rsa2048, all.pct_chain_p256_or_rsa2048));
   fill("tranco-id", esc(data.tranco_list_id || ""));
   fill("scanner", `${esc(data.scanner.go)} with ${esc((data.scanner.openssl || "").replace(/ \(Library.*/, ""))}`);
   fill("vantage", esc(data.scanner.vantage || "one network"));
-  if (tr) fill("down", `${(tr.targets - tr.reachable).toLocaleString("en-US")} of the ${tr.targets.toLocaleString("en-US")} Tranco domains did not answer at the bare domain or at <code>www.</code>`);
+  if (tr) fill("down", `${(tr.targets - tr.reachable).toLocaleString("en-US")} of the top ${tr.targets.toLocaleString("en-US")} domains did not answer at the bare domain or at <code>www.</code>`);
   if (data.tranco_list_id) document.querySelectorAll('[data-f="tranco-link"]').forEach((a) => { a.href = `https://tranco-list.eu/list/${encodeURIComponent(data.tranco_list_id)}/1000`; a.textContent = `list ${data.tranco_list_id}`; });
   table1(); figure1(); gaps(); figure2(); table2();
   const sg = data.results.filter((r) => r.cohort === "signatory" || r.cohort === "gov");
   const opts = (el, vals) => el.innerHTML = `<option value="">any</option>` + vals.map((v) => `<option>${esc(v)}</option>`).join("");
   opts($("f-org"), [...new Set(sg.map((r) => r.org))]);
-  opts($("f-role"), [...new Set(sg.filter((r) => r.cohort === "signatory").map((r) => r.role))]);
+  $("f-role").innerHTML = `<option value="">any</option>` + [...new Set(sg.filter((r) => r.cohort === "signatory").map((r) => r.role))].map((v) => `<option value="${esc(v)}">${esc(KIND[v] || v)}</option>`).join("");
   ["f-cohort", "f-org", "f-role", "f-gaps"].forEach((id) => $(id).onchange = table3);
   $("f-text").oninput = table3;
   table3();
@@ -434,24 +459,24 @@ $("check-form").onsubmit = async (e) => {
   const out = $("check-result");
   if (!host) return;
   $("check-btn").disabled = true;
-  out.innerHTML = `<p class="dim">Probing ${esc(host)}.</p>`;
+  out.innerHTML = `<p class="dim">Checking ${esc(host)}.</p>`;
   try {
     const res = await fetch(`${API}/api/check?host=${encodeURIComponent(host)}`);
     const r = await res.json().catch(() => null);
     if (!r) throw new TypeError("no answer");
     if (!res.ok) throw new Error(r.error || "The check failed.");
     out.innerHTML = !r.reachable
-      ? `<p>${mono(r.host)} did not answer on port 443 (${esc(r.error)}).</p>`
+      ? `<p>${mono(r.host)} did not answer (${esc(r.error)}).</p>`
       : `<table class="narrow"><caption>${mono(r.probed_host)}, ${esc(r.tls_version)}, probed ${esc(r.scanned_at.slice(11, 16))} UTC</caption><tbody>
-          <tr><th>Picked, both offered</th><td>${pickedA(r)}</td></tr>
-          <tr><th>Picked, classical first</th><td>${pickedB(r)}</td></tr>
-          <tr><th>ML-DSA-only handshake</th><td>${r.pq_sig_handshake === null ? '<span class="dim">not measured</span>' : r.pq_sig_handshake ? "accepted" : "refused"}</td></tr>
-          <tr><th>Keys, leaf to root</th><td>${pathKeys(r)}</td></tr>
-          <tr><th>Issuer</th><td>${esc(r.issuer_org)}</td></tr>
-          <tr><th>Leaf expires</th><td>${esc(r.cert_not_after)}</td></tr>
+          <tr><th>Key exchange a browser gets</th><td>${pickedA(r)} <span class="dim">(${r.pq_kex_negotiated ? "post-quantum" : "classical"})</span></td></tr>
+          <tr><th>If the visitor lists classical first</th><td>${pickedB(r)}</td></tr>
+          <tr><th>Post-quantum certificate</th><td>${r.pq_auth_ready ? "yes" : r.pq_sig_handshake === null ? '<span class="dim">not measured</span>' : "no (it refused a visitor that accepts only post-quantum signatures)"}</td></tr>
+          <tr><th>Keys in the certificate chain</th><td>${pathKeys(r)}</td></tr>
+          <tr><th>Issued by</th><td>${esc(r.issuer_org)}</td></tr>
+          <tr><th>Certificate expires</th><td>${esc(r.cert_not_after)}</td></tr>
         </tbody></table>`;
   } catch (err) {
-    out.innerHTML = `<p>${esc(err instanceof TypeError ? "The probe server is not reachable right now." : err.message)}</p>`;
+    out.innerHTML = `<p>${esc(err instanceof TypeError ? "The checking server is not reachable right now." : err.message)}</p>`;
   } finally {
     $("check-btn").disabled = false;
   }
