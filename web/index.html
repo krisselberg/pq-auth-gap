@@ -64,7 +64,6 @@
   /* ------------------------------------------------------------ the findings */
   .findings { display: grid; gap: 1.5rem; }
   .finding { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: clamp(1.5rem, 4vw, 3rem); align-items: start; border: 1px solid var(--line); border-radius: 1.25rem; padding: clamp(1.25rem, 3.4vw, 2.5rem); background: var(--surface); box-shadow: var(--shadow-card); }
-  .finding.one { grid-template-columns: minmax(0, 1fr); }
   .finding > div { min-width: 0; }
   .head { margin: 0 0 0.875rem; font: 600 clamp(1.5rem, 1.05rem + 1.7vw, 2.125rem)/1.14 var(--serif); letter-spacing: -0.01em; text-wrap: balance; color: var(--ink); }
   .finding:first-child .head { font-size: clamp(1.75rem, 1.1rem + 2.4vw, 2.75rem); line-height: 1.08; }
@@ -127,19 +126,9 @@
 
   .controls { display: flex; flex-wrap: wrap; gap: 0.625rem 1rem; align-items: center; margin: 0 0 1rem; font-size: 0.875rem; }
   .controls label { display: inline-flex; align-items: center; gap: 0.5rem; }
-  select, input[type="search"], input[type="text"] { border: 1px solid var(--line-strong); border-radius: 0.625rem; padding: 0.45rem 0.75rem; background: var(--surface); color: var(--ink); font: inherit; font-size: 0.9375rem; }
+  select, input[type="search"] { border: 1px solid var(--line-strong); border-radius: 0.625rem; padding: 0.45rem 0.75rem; background: var(--surface); color: var(--ink); font: inherit; font-size: 0.9375rem; }
   input[type="search"] { width: 12rem; }
-  .btn { border: 0; border-radius: 999px; padding: 0.5rem 1.125rem; background: var(--inverse); color: #fff; font: inherit; font-size: 0.9375rem; font-weight: 600; cursor: pointer; }
-  .btn:hover { background: var(--ink); }
-  .btn:disabled { opacity: 0.5; cursor: default; }
   .linkbtn { border: 0; padding: 0; background: none; color: var(--accent); font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
-  .check { display: flex; flex-wrap: wrap; gap: 0.625rem; max-width: 34rem; }
-  .check input { flex: 1 1 14rem; min-width: 0; font-family: var(--mono); font-size: 0.9375rem; }
-  #check-result { max-width: 44rem; }
-  #check-result:not(:empty) { margin-top: 1.25rem; }
-  #check-result .case-host { margin-bottom: 0.5rem; font-size: 0.9375rem; }
-  #check-result table { margin-top: 1rem; }
-  #check-result p { margin: 0; }
 
   /* ------------------------------------------------------------ how it was done */
   .small { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem; border-top: 1px solid var(--line-strong); padding-top: 1.5rem; font-size: 0.875rem; line-height: 1.55; }
@@ -204,18 +193,6 @@
       <p class="fnote" id="note-certs"></p>
     </div>
     <figure class="cases" id="cases-certs"></figure>
-  </article>
-
-  <article class="finding one">
-    <div>
-      <h2 class="head">Check any site yourself.</h2>
-      <p class="deck">Type a public website. A server in Virginia runs the same checks on it now.</p>
-      <form id="check-form" class="check">
-        <input id="check-host" type="text" aria-label="Site" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="example.com">
-        <button id="check-btn" class="btn" type="submit">Check</button>
-      </form>
-      <div id="check-result" aria-live="polite"></div>
-    </div>
   </article>
 
 </div>
@@ -496,40 +473,6 @@ document.addEventListener("click", (e) => {
 const DATA_URL = window.PQ_DATA_URL || "./latest.json";
 $("data-link").href = DATA_URL;
 fetch(DATA_URL, { cache: "no-cache" }).then((r) => r.json()).then(init).catch(() => { $("scan-date").textContent = "(the results could not be loaded)"; });
-
-// Check one site through the API.
-const local = ["localhost", "127.0.0.1"].includes(location.hostname);
-const API = (window.PQ_API_BASE || (local ? "http://localhost:8080" : "")).replace(/\/$/, "");
-$("check-form").onsubmit = async (e) => {
-  e.preventDefault();
-  const host = $("check-host").value.trim().toLowerCase().replace(/^https?:\/\//, "").replace(/[\/:?#].*$/, "");
-  const out = $("check-result");
-  if (!host) return;
-  $("check-btn").disabled = true;
-  out.innerHTML = `<p class="dim">Checking ${esc(host)}.</p>`;
-  try {
-    const res = await fetch(`${API}/api/check?host=${encodeURIComponent(host)}`);
-    const r = await res.json().catch(() => null);
-    if (!r) throw new TypeError("no answer");
-    if (!res.ok) throw new Error(r.error || "The check failed.");
-    out.innerHTML = !r.reachable
-      ? `<p>${mono(r.host)} did not answer (${esc(r.error)}).</p>`
-      : `<span class="case-host">${esc(r.probed_host)}</span>
-         ${r.pq_kex_negotiated ? verdict(true, "Has switched", "a browser gets post-quantum encryption") : verdict(false, "Hasn’t switched", "a browser gets classical encryption")}
-         <div class="table-wrap"><table class="sites"><tbody>
-          <tr><th>What a browser gets</th><td>${pickedA(r)}</td></tr>
-          <tr><th>If the visitor asks for classical first</th><td>${pickedB(r)}</td></tr>
-          <tr><th>Post-quantum certificate</th><td>${r.pq_auth_ready ? "yes" : r.pq_sig_handshake === null ? '<span class="dim">not measured</span>' : "no"}</td></tr>
-          <tr><th>Keys in the certificate chain</th><td>${pathKeys(r)}</td></tr>
-          <tr><th>Certificate issued by</th><td>${esc(r.issuer_org)}</td></tr>
-          <tr><th>Checked</th><td>${esc(r.scanned_at.slice(11, 16))} UTC, ${esc(r.tls_version)}</td></tr>
-        </tbody></table></div>`;
-  } catch (err) {
-    out.innerHTML = `<p>${esc(err instanceof TypeError ? "The checking server is not reachable right now." : err.message)}</p>`;
-  } finally {
-    $("check-btn").disabled = false;
-  }
-};
 </script>
 </body>
 </html>

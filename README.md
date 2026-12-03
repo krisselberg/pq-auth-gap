@@ -219,7 +219,10 @@ python3 -m venv .venv && .venv/bin/pip install matplotlib && .venv/bin/python sc
 python3 -m http.server 8765 --directory web
 ```
 
-The "Check a domain" box calls a small Go service, [`cmd/api`](cmd/api/main.go):
+### Check one site
+
+[`cmd/api`](cmd/api/main.go) is a small Go service that runs the same checks
+on one site and answers in JSON:
 
 ```bash
 go run ./cmd/api
@@ -231,25 +234,13 @@ curl 'http://localhost:8080/api/check?host=example.com'
 
 The service accepts only public DNS names, refuses anything that resolves to a
 private or reserved address, connects only to port 443, allows 12 checks a
-minute for each client address, and caches each answer for five minutes.
+minute for each client address, and caches each answer for five minutes. The
+page does not call it. The `Dockerfile` and `fly.toml` in the repo root are
+there if you want to host it.
 
 ### Deploy
 
-API on Fly.io (the `Dockerfile` and `fly.toml` are in the repo root):
-
-```bash
-fly launch --copy-config --name pq-auth-gap-api --region iad --now
-```
-
-Later deploys:
-
-```bash
-fly deploy
-```
-
-Put the API's address in `web/config.js`
-(`window.PQ_API_BASE = "https://pq-auth-gap-api.fly.dev";`), then publish the
-page on Cloudflare. [`wrangler.jsonc`](wrangler.jsonc) serves the `web`
+Publish the page on Cloudflare. [`wrangler.jsonc`](wrangler.jsonc) serves the `web`
 directory as static files:
 
 ```bash
@@ -279,7 +270,7 @@ the 3 December scan above, which is kept in
 
 ```
 cmd/pqscan/      the scanner
-cmd/api/         the live-check service
+cmd/api/         a service that checks one site on request
 internal/probe/  the three probes, shared by both
 targets.csv      every host scanned (built by scripts/update_targets.sh)
 data/            dated scan results, the fixed host list, the Tranco list ID
