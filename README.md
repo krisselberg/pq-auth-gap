@@ -241,14 +241,16 @@ fly deploy
 
 Put the API's address in `web/config.js`
 (`window.PQ_API_BASE = "https://pq-auth-gap-api.fly.dev";`), then publish the
-page on Cloudflare Pages with output directory `web`:
+page on Cloudflare. [`wrangler.jsonc`](wrangler.jsonc) serves the `web`
+directory as static files:
 
 ```bash
-npx wrangler pages deploy web --project-name pq-auth-gap --branch main
+npx wrangler deploy
 ```
 
-Or connect the GitHub repo in the Cloudflare dashboard: no build command,
-output directory `web`. Then every daily scan redeploys the page.
+To have every daily scan redeploy the page, connect the GitHub repo to the
+Worker in the Cloudflare dashboard (Settings, Builds): no build command,
+deploy command `npx wrangler deploy`.
 
 ## Daily scan
 
