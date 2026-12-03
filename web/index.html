@@ -4,237 +4,420 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Everyone turned on post-quantum TLS, and it's the wrong half</title>
-<meta name="description" content="A daily scan of the eight signatory companies, seven .gov sites and the Tranco top 1,000: who has post-quantum key exchange, and who has post-quantum certificates.">
-<script src="https://cdn.tailwindcss.com"></script>
+<meta name="description" content="A daily measurement of post-quantum key exchange and post-quantum certificates on the eight signatory companies, nine U.S. government sites and the Tranco top 1,000.">
 <script src="./config.js"></script>
 <style>
-  body { font-feature-settings: "tnum"; }
-  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  :root {
+    color-scheme: light;
+    --ink: #111;
+    --ink-2: #555;
+    --rule: #111;
+    --hair: #d9d9d9;
+    --link: #1a4f9c;
+    --pq: #257de0;
+    --serif: Charter, "Bitstream Charter", "Sitka Text", Cambria, Georgia, serif;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    --sans: system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: #fff; color: var(--ink); font: 17px/1.55 var(--serif); }
+  main { max-width: 1180px; margin: 0 auto; padding: 56px 24px 96px; }
+  .text { max-width: 41em; }
+  a { color: var(--link); text-underline-offset: 2px; }
+  h1 { font-size: 31px; line-height: 1.2; margin: 0 0 6px; font-weight: 700; letter-spacing: -0.005em; }
+  .subtitle { font-size: 19px; margin: 0 0 18px; color: var(--ink); }
+  .byline { margin: 0; font-size: 15.5px; color: var(--ink-2); }
+  .byline + .byline { margin-top: 2px; }
+  h2 { font-size: 19px; margin: 46px 0 10px; font-weight: 700; }
+  h2 .n { margin-right: 0.6em; font-weight: 400; color: var(--ink-2); }
+  h3 { font-size: 17px; margin: 22px 0 4px; font-style: italic; font-weight: 400; }
+  p { margin: 0 0 12px; }
+  .abstract { margin: 28px 0 0; padding: 14px 0 4px; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+  .abstract b { font-variant: small-caps; letter-spacing: 0.04em; font-weight: 700; }
+  code, .m { font-family: var(--mono); font-size: 0.82em; }
+  pre { font: 13px/1.5 var(--mono); background: #f6f6f4; padding: 10px 12px; overflow-x: auto; margin: 6px 0 14px; }
+  ul, ol { margin: 0 0 12px; padding-left: 1.3em; }
+  li { margin-bottom: 5px; }
+  sup a { text-decoration: none; }
+
+  figure { margin: 26px 0 30px; }
+  figcaption, caption { font-size: 14.5px; line-height: 1.45; text-align: left; color: var(--ink); caption-side: top; padding: 0 0 8px; max-width: 46em; }
+  figcaption { padding: 10px 0 0; }
+  figcaption b, caption b { font-weight: 700; }
+  .note { font-size: 13.5px; line-height: 1.45; color: var(--ink-2); margin: 8px 0 0; max-width: 52em; }
+  .scroll { overflow-x: auto; }
+  table { border-collapse: collapse; font-size: 14px; line-height: 1.4; font-variant-numeric: tabular-nums; width: 100%; }
+  thead th { text-align: left; font-weight: 700; padding: 6px 14px 6px 0; border-top: 1.5px solid var(--rule); border-bottom: 1px solid var(--rule); vertical-align: bottom; }
+  tbody td, tbody th { padding: 5px 14px 5px 0; vertical-align: top; text-align: left; font-weight: 400; }
+  tbody tr:last-child > * { border-bottom: 1.5px solid var(--rule); padding-bottom: 7px; }
+  tbody tr.sep > * { border-top: 1px solid var(--hair); }
+  td.num, th.num { text-align: right; white-space: nowrap; }
+  table.narrow { width: auto; min-width: 60%; }
+  #t1 { max-width: 860px; }
+  table .m { font-size: 12.5px; }
+  #t3 td, #t4 td { white-space: nowrap; }
+  #t3 td:last-child, #t4 td:last-child { white-space: normal; min-width: 5em; }
+  .wrapnote { display: block; white-space: normal; max-width: 11.5em; }
+  #t3 .m { font-size: 12px; }
+  #t3 td, #t3 th { padding-right: 9px; }
+  .dim { color: var(--ink-2); }
+  .mark { display: inline-block; width: 9px; height: 9px; margin-right: 6px; vertical-align: baseline; }
+  .nowrap { white-space: nowrap; }
+
+  .controls { font: 13.5px var(--sans); display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; margin: 0 0 10px; color: var(--ink-2); }
+  .controls label { display: inline-flex; align-items: center; gap: 6px; }
+  select, input[type="search"], input[type="text"], button { font: 13.5px var(--sans); color: var(--ink); background: #fff; border: 1px solid #999; border-radius: 2px; padding: 4px 7px; }
+  input[type="text"] { font-family: var(--mono); width: 19em; max-width: 100%; }
+  button { cursor: pointer; background: #f3f3f1; }
+  button:hover { background: #e9e9e6; }
+  button:disabled { opacity: 0.5; cursor: default; }
+  .linkbtn { border: 0; background: none; padding: 0; color: var(--link); text-decoration: underline; font: inherit; }
+  svg text { font-family: var(--sans); }
+  .refs { font-size: 15px; padding-left: 2.1em; }
+  .refs li { margin-bottom: 7px; }
+  footer { margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--hair); font-size: 14px; color: var(--ink-2); }
+  @media (max-width: 640px) { body { font-size: 16px; } h1 { font-size: 26px; } main { padding-top: 32px; } }
 </style>
 </head>
-<body class="bg-stone-50 text-stone-900 antialiased">
-<main class="mx-auto max-w-6xl px-5 py-10 sm:py-14">
+<body>
+<main>
 
-  <header class="max-w-3xl">
-    <p class="text-sm text-stone-500" id="scan-meta">Loading the latest scan…</p>
-    <h1 class="mt-3 text-4xl sm:text-5xl font-semibold tracking-tight leading-[1.08]">Everyone turned on post-quantum TLS, and it's the wrong half.</h1>
-    <p class="mt-5 text-lg text-stone-700 leading-relaxed">A TLS handshake does two jobs. The key exchange keeps the session secret. The certificate proves who the server is. Most big sites now do the key exchange with a post-quantum algorithm. I scanned for the other half and found none: every certificate, on every host that answered, is still signed with RSA or elliptic curves.</p>
-  </header>
+<header class="text">
+  <h1>Everyone turned on post-quantum TLS, and it's the wrong half</h1>
+  <p class="subtitle">Key exchange and certificates on <span data-f="n-all">1,059</span> public hosts, measured daily</p>
+  <p class="byline">Kris Selberg</p>
+  <p class="byline">Latest scan: <span id="scan-date">loading</span>. First scan: 3 December 2026.</p>
+  <p class="byline"><a href="https://github.com/krisselberg/pq-auth-gap">Code</a>, <a href="./latest.json">latest results (JSON)</a>, <a href="https://github.com/krisselberg/pq-auth-gap/tree/main/data">every daily scan (CSV)</a></p>
 
-  <section class="mt-10">
-    <div class="flex flex-wrap items-center gap-2" id="cohort-tabs" role="tablist" aria-label="Group of hosts"></div>
-    <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4" id="kpis"></div>
-    <p class="mt-3 text-sm text-stone-500" id="kpi-note"></p>
-  </section>
+  <div class="abstract">
+    <p><b>Abstract.</b> A TLS 1.3 handshake<sup><a href="#r3">[3]</a></sup> does two jobs. The key exchange keeps the session secret, and the certificate proves who the server is. On 2 December 2026 the NSA published an advisory on moving to post-quantum cryptography, and eight large technology companies signed a statement in support.<sup><a href="#r1">[1,</a> <a href="#r2">2]</a></sup> I scan those eight companies, nine U.S. government sites and the Tranco top 1,000<sup><a href="#r8">[8]</a></sup> every day to see which of the two jobs is done with a post-quantum algorithm. In the latest scan, <span data-f="abs-kex"></span> of the <span data-f="abs-n"></span> hosts that answered can complete a hybrid ML-KEM key exchange. <span data-f="abs-auth"></span> present a post-quantum certificate. <span data-f="abs-small"></span> have a P-256 or RSA-2048 key somewhere between the leaf certificate and the root.</p>
+  </div>
+</header>
 
-  <section class="mt-14">
-    <h2 class="text-2xl font-semibold tracking-tight">Check a domain</h2>
-    <p class="mt-1 text-stone-600">Run the same three probes against any public site, right now.</p>
-    <form id="check-form" class="mt-4 flex flex-col sm:flex-row gap-2 max-w-xl">
-      <label for="check-host" class="sr-only">Domain</label>
-      <input id="check-host" type="text" inputmode="url" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="example.com" class="mono flex-1 rounded-lg border border-stone-300 bg-white px-3.5 py-2.5 text-base outline-none focus:border-stone-900 focus:ring-2 focus:ring-stone-900/10">
-      <button id="check-btn" type="submit" class="rounded-lg bg-stone-900 px-5 py-2.5 font-medium text-white hover:bg-stone-700 disabled:opacity-50">Check</button>
-    </form>
-    <div id="check-result" class="mt-4" aria-live="polite"></div>
-  </section>
+<section>
+  <h2 class="text"><span class="n">1</span>Results</h2>
+  <div class="scroll">
+  <table id="t1">
+    <caption><b>Table 1.</b> Summary by group of hosts. Percentages are shares of the hosts that answered on port 443.</caption>
+    <thead><tr><th></th><th class="num">Signatories</th><th class="num">.gov</th><th class="num">Tranco top 1,000</th><th class="num">All</th></tr></thead>
+    <tbody></tbody>
+  </table>
+  </div>
 
-  <section class="mt-14">
-    <h2 class="text-2xl font-semibold tracking-tight">Signatories and .gov scorecard</h2>
-    <p class="mt-1 text-stone-600 max-w-3xl">The eight companies that signed the 2 December 2026 statement, and the agencies that issued the advisory. One row per host.</p>
-    <div class="mt-4 flex flex-wrap items-center gap-2 text-sm">
-      <select id="f-cohort" class="rounded-lg border border-stone-300 bg-white px-3 py-2" aria-label="Group">
-        <option value="">Signatories and .gov</option>
-        <option value="signatory">Signatories</option>
-        <option value="gov">.gov</option>
-      </select>
-      <select id="f-org" class="rounded-lg border border-stone-300 bg-white px-3 py-2" aria-label="Organization"></select>
-      <select id="f-role" class="rounded-lg border border-stone-300 bg-white px-3 py-2" aria-label="Kind of host"></select>
-      <input id="f-text" type="search" placeholder="Filter hosts" class="mono rounded-lg border border-stone-300 bg-white px-3 py-2 w-44" aria-label="Filter hosts">
-      <label class="flex items-center gap-2 rounded-lg border border-stone-300 bg-white px-3 py-2 cursor-pointer"><input id="f-gaps" type="checkbox" class="accent-stone-900"> Classical key exchange only</label>
-      <span id="f-count" class="text-stone-500 ml-1"></span>
-    </div>
-    <div class="mt-3 overflow-x-auto rounded-xl border border-stone-200 bg-white">
-      <table class="w-full text-sm">
-        <thead class="text-left text-stone-500 border-b border-stone-200">
-          <tr>
-            <th class="px-4 py-3 font-medium">Organization</th>
-            <th class="px-4 py-3 font-medium">Host</th>
-            <th class="px-4 py-3 font-medium">Key exchange</th>
-            <th class="px-4 py-3 font-medium">Picks post-quantum<br><span class="font-normal">when classical is listed first</span></th>
-            <th class="px-4 py-3 font-medium">Certificate</th>
-            <th class="px-4 py-3 font-medium">Keys on the path<br><span class="font-normal">leaf → root</span></th>
-          </tr>
-        </thead>
-        <tbody id="score-body" class="divide-y divide-stone-100"></tbody>
-      </table>
-    </div>
-  </section>
+  <figure>
+    <div class="scroll"><div id="fig1"></div></div>
+    <figcaption><b>Figure 1.</b> One square per host, for the eight signatories and the government sites. Left: the key exchange group the server picks when a client offers hybrid and classical groups together. Right: the certificate.
+      <span class="nowrap"><svg class="mark" viewBox="0 0 9 9"><rect width="9" height="9" fill="#257de0"/></svg>post-quantum,</span>
+      <span class="nowrap"><svg class="mark" viewBox="0 0 9 9"><rect x=".6" y=".6" width="7.8" height="7.8" fill="#fff" stroke="#257de0" stroke-width="1.2"/><path d="M0 9V0l9 9z" fill="#257de0"/></svg>post-quantum only if the client offers nothing else,</span>
+      <span class="nowrap"><svg class="mark" viewBox="0 0 9 9"><rect x=".6" y=".6" width="7.8" height="7.8" fill="#fff" stroke="#555" stroke-width="1.2"/></svg>classical.</span>
+      Hover over a square for the host.</figcaption>
+  </figure>
 
-  <section class="mt-14">
-    <h2 class="text-2xl font-semibold tracking-tight">Tranco top 1,000</h2>
-    <p class="mt-1 text-stone-600 max-w-3xl" id="tranco-note"></p>
-    <div class="mt-4 flex flex-wrap items-center gap-2 text-sm">
-      <input id="t-text" type="search" placeholder="Filter domains" class="mono rounded-lg border border-stone-300 bg-white px-3 py-2 w-56" aria-label="Filter domains">
-      <select id="t-kex" class="rounded-lg border border-stone-300 bg-white px-3 py-2" aria-label="Key exchange">
-        <option value="">Any key exchange</option>
-        <option value="pq">Post-quantum</option>
-        <option value="classical">Classical</option>
-        <option value="down">No answer</option>
-      </select>
-      <span id="t-count" class="text-stone-500 ml-1"></span>
-    </div>
-    <div class="mt-3 overflow-x-auto rounded-xl border border-stone-200 bg-white">
-      <table class="w-full text-sm">
-        <thead class="text-left text-stone-500 border-b border-stone-200">
-          <tr>
-            <th class="px-4 py-3 font-medium">Rank</th>
-            <th class="px-4 py-3 font-medium">Domain</th>
-            <th class="px-4 py-3 font-medium">Key exchange</th>
-            <th class="px-4 py-3 font-medium">Picks post-quantum</th>
-            <th class="px-4 py-3 font-medium">Certificate</th>
-            <th class="px-4 py-3 font-medium">Keys on the path</th>
-          </tr>
-        </thead>
-        <tbody id="tranco-body" class="divide-y divide-stone-100"></tbody>
-      </table>
-    </div>
-    <button id="t-more" class="mt-3 rounded-lg border border-stone-300 bg-white px-4 py-2 text-sm hover:bg-stone-100 hidden">Show more</button>
-  </section>
+  <div class="text">
+    <h3>Signatory hosts without post-quantum key exchange</h3>
+    <div id="gaps"></div>
+  </div>
 
-  <section class="mt-14 max-w-3xl">
-    <h2 class="text-2xl font-semibold tracking-tight">How I measured it</h2>
-    <div class="mt-3 space-y-3 text-stone-700 leading-relaxed">
-      <p><strong>Key exchange.</strong> I connect with Go's TLS library, offering the hybrid ML-KEM groups and the classical curves together, and record which one the server picks. If it picks a classical curve, I connect again offering only the hybrids, to see whether the server can do post-quantum key exchange at all.</p>
-      <p><strong>Server preference.</strong> I connect with OpenSSL, listing classical X25519 first and sending a key share only for it. A server that still picks a hybrid group has paid for an extra round trip to get it.</p>
-      <p><strong>Certificates.</strong> I read the key and signature algorithm of every certificate from the leaf to the trusted root. Then I connect once more with a client that accepts only ML-DSA signatures. A server with a post-quantum certificate would answer. None did.</p>
-      <p><strong>What this does not show.</strong> A recorded session can be decrypted years later, so the key exchange was the urgent half and the industry was right to do it first. A forged certificate only works at the moment of the attack. The scan shows where the second half stands today: it has not started on the public web. Results come from one network vantage point and one address per host, and large sites answer differently from different places.</p>
-    </div>
-    <p class="mt-5 text-sm text-stone-500">Code, data and method: <a class="underline hover:text-stone-900" href="https://github.com/krisselberg/pq-auth-gap">github.com/krisselberg/pq-auth-gap</a>. Raw results: <a class="underline hover:text-stone-900" href="./latest.json">latest.json</a>.</p>
-  </section>
+  <figure>
+    <div class="scroll"><div id="fig2"></div></div>
+    <figcaption><b>Figure 2.</b> Share of Tranco domains that can do post-quantum key exchange, by rank, in groups of 100. Each bar counts only the domains in that group that answered; hover for the counts.</figcaption>
+  </figure>
+
+  <div class="scroll">
+  <table id="t2" class="narrow">
+    <caption><b>Table 2.</b> Public keys in leaf certificates and trusted roots, and the key exchange group picked in Probe A, for all hosts that answered.</caption>
+    <thead><tr><th>Leaf key</th><th class="num">Hosts</th><th>Root key</th><th class="num">Hosts</th><th>Group picked</th><th class="num">Hosts</th></tr></thead>
+    <tbody></tbody>
+  </table>
+  </div>
+  <p class="note">The root is known only for hosts whose certificate verified against the scanner's trust store. A group of "RSA" means TLS 1.2 with RSA key transport and no key exchange group.</p>
+</section>
+
+<section>
+  <h2 class="text"><span class="n">2</span>Hosts</h2>
+  <div class="controls" style="margin-top:14px">
+    <label>Group <select id="f-cohort"><option value="">Signatories and .gov</option><option value="signatory">Signatories</option><option value="gov">.gov</option></select></label>
+    <label>Organization <select id="f-org"></select></label>
+    <label>Kind <select id="f-role"></select></label>
+    <label>Host <input id="f-text" type="search" size="14"></label>
+    <label><input id="f-gaps" type="checkbox"> classical key exchange only</label>
+  </div>
+  <div class="scroll">
+  <table id="t3">
+    <caption><b>Table 3.</b> Signatory and government hosts. <span id="f-count"></span></caption>
+    <thead><tr><th>Organization</th><th>Host</th><th>Kind</th><th>Picked, both offered</th><th>Picked, classical first</th><th>Keys, leaf to root</th><th>Issuer</th></tr></thead>
+    <tbody></tbody>
+  </table>
+  </div>
+  <p class="note">"Both offered" is Probe A and "classical first" is Probe B (Section 4). The host list is my choice of well-known marketing, sign-in, API, developer and storage endpoints. It is a sample, not an audit of everything these organizations run.</p>
+
+  <div class="controls" style="margin-top:34px">
+    <label>Domain <input id="t-text" type="search" size="16"></label>
+    <label>Key exchange <select id="t-kex"><option value="">any</option><option value="pq">post-quantum</option><option value="classical">classical</option><option value="down">no answer</option></select></label>
+  </div>
+  <div class="scroll">
+  <table id="t4">
+    <caption><b>Table 4.</b> Tranco top 1,000, list <span data-f="tranco-id"></span>. <span id="t-count"></span></caption>
+    <thead><tr><th class="num">Rank</th><th>Domain</th><th>Picked, both offered</th><th>Picked, classical first</th><th>Keys, leaf to root</th><th>Issuer</th></tr></thead>
+    <tbody></tbody>
+  </table>
+  </div>
+  <p class="note"><button id="t-more" class="linkbtn" hidden></button></p>
+</section>
+
+<section class="text">
+  <h2><span class="n">3</span>Check a host</h2>
+  <p>This runs the same three probes against any public host, now, from a server in Virginia.</p>
+  <form id="check-form" class="controls">
+    <label>Host <input id="check-host" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="example.com"></label>
+    <button id="check-btn" type="submit">Run probes</button>
+  </form>
+  <div id="check-result" aria-live="polite"></div>
+</section>
+
+<section class="text">
+  <h2><span class="n">4</span>Method</h2>
+  <p>One Go program runs three probes against each host. All three connect to the same IP address, so they talk to the same server.</p>
+  <h3>Probe A: hybrid and classical groups offered together</h3>
+  <p>Go's <code>crypto/tls</code> offers the three hybrid groups (<code>X25519MLKEM768</code>, <code>SecP256r1MLKEM768</code>, <code>SecP384r1MLKEM1024</code>)<sup><a href="#r4">[4,</a> <a href="#r6">6]</a></sup> with X25519, P-256, P-384 and P-521, and sends key shares for <code>X25519MLKEM768</code> and X25519. I record the group the server picks. If it picks a classical group, I connect again offering only the three hybrids. A host "can do post-quantum key exchange" if either handshake ends on a hybrid group.</p>
+  <h3>Probe B: classical listed first</h3>
+  <p>Go has ignored the order of its group list since version 1.24, so this probe uses OpenSSL, which sends a key share only for the first group listed:</p>
+  <pre>openssl s_client -connect $IP:443 -servername $HOST -tls1_3 -brief \
+  -groups X25519:X25519MLKEM768:SecP256r1MLKEM768:SecP384r1MLKEM1024:P-256</pre>
+  <p>A server that still ends on a hybrid group has asked for a second round trip to get it.</p>
+  <h3>Probe C: certificates</h3>
+  <p>From the Go handshake I read the key and signature algorithm of each certificate the server sends, then build the path to a trusted root and read the root too. Then I ask for a handshake that can succeed only with an ML-DSA certificate:<sup><a href="#r5">[5,</a> <a href="#r7">7]</a></sup></p>
+  <pre>openssl s_client -connect $IP:443 -servername $HOST -tls1_3 -brief \
+  -sigalgs mldsa65:mldsa44:mldsa87</pre>
+  <p>A host has a post-quantum certificate if that handshake succeeds, or if every certificate on its path has a post-quantum key and signature.</p>
+  <p>The scanner is <span data-f="scanner"></span>. For the Tranco list I probe the listed domain and fall back to <code>www.</code> only if it does not answer.</p>
+</section>
+
+<section class="text">
+  <h2><span class="n">5</span>Discussion</h2>
+  <p>The zero in Table 1 is not a failing by any one company. As far as I can tell no public certificate authority issues ML-DSA certificates for the web yet, and browsers plan a different design, Merkle Tree Certificates, for 2027.<sup><a href="#r9">[9,</a> <a href="#r10">10]</a></sup> A site owner cannot turn this half on today.</p>
+  <p>Doing the key exchange first was also the right order. Traffic recorded today can be decrypted years later, once the key exchange can be broken, so that fix could not wait. A forged certificate works only from the day the break exists.</p>
+  <p>The title is about what that order leaves behind. There is no early warning for a broken signature scheme, and replacing every leaf, intermediate and root takes years. If RSA and elliptic curves fail sooner than planned, the key exchange will be ready and the certificates will not.</p>
+</section>
+
+<section class="text">
+  <h2><span class="n">6</span>Limits</h2>
+  <ul>
+    <li>Each scan runs from one place (<span data-f="vantage"></span>) and tests one IP address per host. Large sites answer differently by region. On 3 December two scans from different networks agreed within 0.2 percentage points on every Tranco figure.</li>
+    <li><span data-f="down"></span> Most are names used for infrastructure, such as <code>akamaiedge.net</code>, with no website behind them. They are left out of the percentages.</li>
+    <li>A bare domain and its <code>www.</code> host can differ. On 3 December <code>amazon.com</code> picked X25519 and <code>www.amazon.com</code> picked <code>X25519MLKEM768</code>.</li>
+    <li>"Picked, classical first" is not a vulnerability. Browsers send a post-quantum key share, so a server that picks a classical group there still gives browsers a post-quantum key exchange.</li>
+    <li>Port 443 only. Mail, SSH, VPNs and internal services are not covered.</li>
+    <li>P-256 and RSA-2048 are counted because they are the smallest keys in common use, not because larger classical keys are safe from a quantum computer.</li>
+  </ul>
+</section>
+
+<section class="text">
+  <h2><span class="n">7</span>Data and reproduction</h2>
+  <p>The scanner, the host list, every daily result and this page are in <a href="https://github.com/krisselberg/pq-auth-gap">the repository</a>. With Go 1.26 and OpenSSL 3.5 or later, <code>go run ./cmd/pqscan</code> repeats the scan in about three minutes. The first scan is kept as <a href="https://github.com/krisselberg/pq-auth-gap/blob/main/data/scan_2026-12-03.csv"><code>data/scan_2026-12-03.csv</code></a>.</p>
+  <p>To cite: Kris Selberg, "Everyone turned on post-quantum TLS, and it's the wrong half," December 2026, <span class="m">https://github.com/krisselberg/pq-auth-gap</span>.</p>
+</section>
+
+<section class="text">
+  <h2>References</h2>
+  <ol class="refs">
+    <li id="r1">National Security Agency. Cybersecurity advisory on moving to post-quantum cryptography, December 2026. <a href="https://media.defense.gov/2026/Dec/01/2004039413/-1/-1/0/CSA_Immediate_Actions_Push_Toward_PQC.PDF">PDF</a>.</li>
+    <li id="r2">Reporting on the advisory and the industry statement: <a href="https://breakingdefense.com/2026/12/nsa-urges-immediate-shift-to-post-quantum-encryption-for-national-security-systems/">Breaking Defense</a>, <a href="https://www.securityweek.com/governments-tech-giants-urge-faster-transition-to-post-quantum-cryptography/">SecurityWeek</a>, <a href="https://www.aljazeera.com/economy/2026/12/3/tech-giants-urge-shift-to-post-quantum-encryption-after-us-govt-warning">Al Jazeera</a>, 2 and 3 December 2026.</li>
+    <li id="r3">E. Rescorla. <a href="https://www.rfc-editor.org/rfc/rfc8446">The Transport Layer Security (TLS) Protocol Version 1.3</a>. RFC 8446, 2018.</li>
+    <li id="r4">NIST. <a href="https://csrc.nist.gov/pubs/fips/203/final">FIPS 203, Module-Lattice-Based Key-Encapsulation Mechanism Standard</a>, 2024.</li>
+    <li id="r5">NIST. <a href="https://csrc.nist.gov/pubs/fips/204/final">FIPS 204, Module-Lattice-Based Digital Signature Standard</a>, 2024.</li>
+    <li id="r6">IETF. <a href="https://datatracker.ietf.org/doc/draft-ietf-tls-ecdhe-mlkem/">Post-Quantum Traditional (PQ/T) Hybrid Key Agreement Mechanisms for TLS 1.3</a>. RFC 10024.</li>
+    <li id="r7">IETF TLS working group. <a href="https://datatracker.ietf.org/doc/draft-ietf-tls-mldsa/">Use of ML-DSA in TLS 1.3</a>. Internet-Draft draft-ietf-tls-mldsa-06.</li>
+    <li id="r8">V. Le Pochat, T. Van Goethem, S. Tajalizadehkhoob, M. Korczyński, W. Joosen. <a href="https://www.ndss-symposium.org/ndss-paper/tranco-a-research-oriented-top-sites-ranking-hardened-against-manipulation/">Tranco: A Research-Oriented Top Sites Ranking Hardened Against Manipulation</a>. NDSS 2019. List used here: <a data-f="tranco-link" href="https://tranco-list.eu/">tranco-list.eu</a>.</li>
+    <li id="r9">Chromium. <a href="https://www.chromium.org/Home/chromium-security/post-quantum-auth-roadmap/">Post-Quantum HTTPS Authentication Roadmap</a>.</li>
+    <li id="r10">Let's Encrypt. <a href="https://letsencrypt.org/2026/06/03/pq-certs">A Post-Quantum Future for Let's Encrypt</a>, 3 June 2026.</li>
+  </ol>
+</section>
+
+<footer class="text">Rescanned every day at 06:17 UTC by a GitHub Actions job. MIT license.</footer>
 </main>
 
 <script>
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const pct = (v) => (v ?? 0).toFixed(1) + "%";
-const TONE = {
-  good: "bg-emerald-100 text-emerald-800 ring-emerald-600/20",
-  bad: "bg-rose-100 text-rose-800 ring-rose-600/20",
-  warn: "bg-amber-100 text-amber-900 ring-amber-600/20",
-  none: "bg-stone-100 text-stone-600 ring-stone-500/20",
-};
-const pill = (tone, text) => `<span class="inline-flex items-center whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-medium ring-1 ring-inset ${TONE[tone]}">${esc(text)}</span>`;
-const sub = (text) => text ? `<div class="mono mt-1 text-xs text-stone-500">${esc(text)}</div>` : "";
+const fill = (key, html) => document.querySelectorAll(`[data-f="${key}"]`).forEach((el) => el.innerHTML = html);
+const np = (n, pct) => `${n.toLocaleString("en-US")} (${pct.toFixed(1)}%)`;
+const PQ = "#257de0", CL = "#555";
 
-function kexCell(r) {
-  if (!r.reachable) return pill("none", "No answer") + sub(r.error);
-  if (r.pq_kex_negotiated) return pill("good", "Post-quantum") + sub(r.kex_pq_first);
-  if (r.pq_kex_supported) return pill("warn", "Only when forced") + sub(`picks ${r.kex_pq_first}; can do ${r.kex_pq_only}`);
-  return pill("bad", "Classical") + sub(r.kex_pq_first + (r.tls_version && r.tls_version !== "TLS 1.3" ? `, ${r.tls_version}` : ""));
+// The three states of a host, drawn the same way in the figures and the tables.
+const kexState = (r) => !r.reachable ? "down" : r.pq_kex_negotiated ? "pq" : r.pq_kex_supported ? "forced" : "classical";
+const groupState = (g) => /MLKEM/i.test(g || "") ? "pq" : "classical";
+function square(state, x, y, s, title) {
+  const t = title ? `<title>${esc(title)}</title>` : "";
+  if (state === "pq") return `<rect x="${x}" y="${y}" width="${s}" height="${s}" fill="${PQ}">${t}</rect>`;
+  const c = state === "forced" ? PQ : CL, i = 0.6;
+  let out = `<rect x="${x + i}" y="${y + i}" width="${s - 2 * i}" height="${s - 2 * i}" fill="#fff" stroke="${c}" stroke-width="1.2">${t}</rect>`;
+  if (state === "forced") out += `<path d="M${x} ${y + s}V${y}l${s} ${s}z" fill="${PQ}" pointer-events="none"/>`;
+  return out;
 }
-function prefCell(r) {
+const mark = (state) => `<svg class="mark" viewBox="0 0 9 9" aria-hidden="true">${square(state, 0, 0, 9)}</svg>`;
+const issuer = (r) => esc((r.issuer_org || "").replace(/,? (Inc\.?|Limited|Ltd\.?|LLC|Corporation|Corp\.?|nv-sa|S\.A\.|GmbH|Co\.)$/i, ""));
+const mono = (s) => `<span class="m">${esc(s)}</span>`;
+
+function pickedA(r) {
+  if (!r.reachable) return `<span class="dim wrapnote" style="max-width:19em">no answer (${esc(r.error)})</span>`;
+  const st = kexState(r);
+  let s = mark(st) + mono(r.kex_pq_first || "none");
+  if (r.tls_version !== "TLS 1.3") s += ` <span class="dim">${esc(r.tls_version)}</span>`;
+  if (st === "forced") s += `<span class="dim wrapnote">${mono(r.kex_pq_only)} if nothing else is offered</span>`;
+  return s;
+}
+function pickedB(r) {
   if (!r.reachable) return "";
-  if (r.server_prefers_pq === null || r.server_prefers_pq === undefined) return pill("none", "Not measured");
-  if (r.server_prefers_pq) return pill("good", "Yes") + sub(r.kex_classical_first);
-  return pill("bad", "No") + sub(r.kex_classical_first);
+  if (r.server_prefers_pq === null || r.server_prefers_pq === undefined) return `<span class="dim">not measured</span>`;
+  if (!r.kex_classical_first) return `<span class="dim">no TLS 1.3</span>`;
+  return mark(groupState(r.kex_classical_first)) + mono(r.kex_classical_first);
 }
-function certCell(r) {
-  if (!r.reachable) return "";
-  if (r.pq_auth_ready) return pill("good", "Post-quantum") + sub(r.leaf_key_type);
-  return pill("bad", "Classical") + sub(`${r.leaf_key_type}, issued by ${r.issuer_org || "unknown"}`);
-}
-const pathCell = (r) => r.reachable ? `<span class="mono text-xs text-stone-600">${esc((r.chain_key_types || "").replaceAll(" > ", " → "))}</span>` : "";
-const kexClass = (r) => !r.reachable ? "down" : r.pq_kex_negotiated ? "pq" : "classical";
+const shortKeys = (r) => (r.chain_key_types || "").replaceAll("ECDSA ", "").replaceAll("RSA ", "RSA-").replaceAll(" > ", ", ");
+const pathKeys = (r) => r.reachable ? `<span class="nowrap">${mark(r.pq_auth_ready ? "pq" : "classical")}${mono(shortKeys(r))}</span>` : "";
 
-let DATA = null, cohort = "signatory", trancoShown = 100;
-const COHORTS = [["signatory", "8 signatories"], ["gov", ".gov"], ["tranco1k", "Tranco top 1,000"], ["all", "All hosts"]];
+let D = null, trancoShown = 50;
 
-function renderTabs() {
-  $("cohort-tabs").innerHTML = COHORTS.filter(([k]) => DATA.summary[k]).map(([k, label]) =>
-    `<button role="tab" aria-selected="${k === cohort}" data-k="${k}" class="rounded-full px-4 py-1.5 text-sm font-medium ${k === cohort ? "bg-stone-900 text-white" : "bg-white text-stone-700 ring-1 ring-inset ring-stone-300 hover:bg-stone-100"}">${label}</button>`).join("");
-  $("cohort-tabs").querySelectorAll("button").forEach((b) => b.onclick = () => { cohort = b.dataset.k; renderTabs(); renderKPIs(); });
-}
-
-function renderKPIs() {
-  const s = DATA.summary[cohort], n = s.reachable;
-  const cards = [
-    ["Post-quantum key exchange", s.pct_pq_kex_supported, "text-emerald-700", `${s.pq_kex_supported} of ${n} hosts can do a hybrid ML-KEM key exchange.`],
-    ["Server picks post-quantum", s.pct_server_prefers_pq, "text-emerald-700", `${s.server_prefers_pq} of ${n} still pick it when the client lists classical X25519 first.`],
-    ["Post-quantum certificates", s.pct_pq_auth_ready, "text-rose-700", `${s.pq_auth_ready} of ${n}. No host answered a client that accepts only ML-DSA signatures.`],
-    ["P-256 or RSA-2048 on the path", s.pct_chain_p256_or_rsa2048, "text-rose-700", `${s.chain_p256_or_rsa2048} of ${n} have one of the two smallest keys in use somewhere between leaf and root.`],
-  ];
-  $("kpis").innerHTML = cards.map(([title, v, color, note]) => `
-    <div class="rounded-xl border border-stone-200 bg-white p-5">
-      <div class="text-sm font-medium text-stone-600">${title}</div>
-      <div class="mt-2 text-5xl font-semibold tracking-tight ${color}">${pct(v)}</div>
-      <p class="mt-3 text-sm text-stone-600 leading-snug">${note}</p>
-    </div>`).join("");
-  $("kpi-note").textContent = `${n} of ${s.targets} hosts in this group answered on port 443. Percentages are shares of the hosts that answered.`;
+function table1() {
+  const cols = ["signatory", "gov", "tranco1k", "all"].map((k) => D.summary[k]);
+  const row = (label, f, sep) => `<tr${sep ? ' class="sep"' : ""}><th>${label}</th>${cols.map((s) => `<td class="num">${s ? f(s) : ""}</td>`).join("")}</tr>`;
+  const share = (k, p) => (s) => np(s[k], s[p]);
+  $("t1").tBodies[0].innerHTML = [
+    row("Hosts scanned", (s) => s.targets.toLocaleString("en-US")),
+    row("Answered on port 443", (s) => s.reachable.toLocaleString("en-US")),
+    row("Negotiated TLS 1.3", (s) => np(s.tls13, s.reachable ? s.tls13 / s.reachable * 100 : 0)),
+    row("Can do post-quantum key exchange", share("pq_kex_supported", "pct_pq_kex_supported"), true),
+    row("Pick it when hybrid and classical groups are both offered", share("pq_kex_negotiated", "pct_pq_kex_negotiated")),
+    row("Pick it when classical is listed first", share("server_prefers_pq", "pct_server_prefers_pq")),
+    row("Post-quantum certificate", share("pq_auth_ready", "pct_pq_auth_ready"), true),
+    row("P-256 or RSA-2048 leaf key", share("leaf_p256_or_rsa2048", "pct_leaf_p256_or_rsa2048")),
+    row("P-256 or RSA-2048 key anywhere from leaf to root", share("chain_p256_or_rsa2048", "pct_chain_p256_or_rsa2048")),
+  ].join("");
 }
 
-function fillSelect(el, label, values) {
-  el.innerHTML = `<option value="">${label}</option>` + values.map((v) => `<option>${esc(v)}</option>`).join("");
+function figure1() {
+  const hosts = D.results.filter((r) => (r.cohort === "signatory" || r.cohort === "gov") && r.reachable);
+  const orgs = [...new Set(hosts.map((r) => r.org))];
+  const widest = Math.max(...orgs.map((o) => hosts.filter((r) => r.org === o).length));
+  const S = 13, GAP = 4, ROW = 22, LABEL = 96, TOP = 26, panelW = widest * (S + GAP) + 64;
+  const W = LABEL + 2 * panelW + 30, H = TOP + orgs.length * ROW + 4;
+  const order = { pq: 0, forced: 1, classical: 2 };
+  let g = "";
+  [["Key exchange", kexState, (r) => `${r.host}: picks ${r.kex_pq_first}`],
+   ["Certificate", (r) => r.pq_auth_ready ? "pq" : "classical", (r) => `${r.host}: ${shortKeys(r)}`]].forEach(([title, state, tip], p) => {
+    const x0 = LABEL + p * (panelW + 30);
+    g += `<text x="${x0}" y="13" font-size="12.5" font-weight="700" fill="#111">${title}</text>`;
+    orgs.forEach((o, i) => {
+      const rows = hosts.filter((r) => r.org === o).sort((a, b) => order[state(a)] - order[state(b)]);
+      const y = TOP + i * ROW;
+      if (i === orgs.findIndex((x) => hosts.find((r) => r.org === x).cohort === "gov") && i > 0)
+        g += `<line x1="${p ? x0 : 0}" x2="${x0 + panelW - 20}" y1="${y - 4.5}" y2="${y - 4.5}" stroke="#d9d9d9"/>`;
+      if (p === 0) g += `<text x="${LABEL - 10}" y="${y + 10.5}" font-size="12.5" text-anchor="end" fill="#111">${esc(o)}</text>`;
+      rows.forEach((r, j) => g += square(state(r), x0 + j * (S + GAP), y, S, tip(r)));
+      const n = rows.filter((r) => state(r) === "pq").length;
+      g += `<text x="${x0 + rows.length * (S + GAP) + 5}" y="${y + 10.5}" font-size="11.5" fill="#555">${n} of ${rows.length}</text>`;
+    });
+  });
+  $("fig1").innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="${W}" style="max-width:100%;min-width:520px;height:auto" role="img" aria-label="Key exchange and certificate state for each signatory and government host">${g}</svg>`;
 }
 
-function renderScore() {
-  const fc = $("f-cohort").value, fo = $("f-org").value, fr = $("f-role").value, ft = $("f-text").value.trim().toLowerCase(), gaps = $("f-gaps").checked;
-  const rows = DATA.results.filter((r) => (r.cohort === "signatory" || r.cohort === "gov")
+function gaps() {
+  const sig = D.results.filter((r) => r.cohort === "signatory" && r.reachable);
+  const orgs = [...new Set(sig.map((r) => r.org))];
+  const clean = orgs.filter((o) => sig.filter((r) => r.org === o).every((r) => r.pq_kex_negotiated));
+  const items = orgs.filter((o) => !clean.includes(o)).map((o) => {
+    const all = sig.filter((r) => r.org === o), bad = all.filter((r) => !r.pq_kex_negotiated);
+    const list = bad.map((r) => `${mono(r.host)} (picks ${esc(r.kex_pq_first)}${r.pq_kex_supported ? `, can do ${esc(r.kex_pq_only)} if nothing else is offered` : ""})`).join(", ");
+    return `<li>${esc(o)}, ${bad.length} of ${all.length} hosts: ${list}.</li>`;
+  });
+  $("gaps").innerHTML = (clean.length ? `<p>${esc(clean.join(", "))} picked a hybrid group on every host I tested.</p>` : "") + (items.length ? `<ul>${items.join("")}</ul>` : "");
+}
+
+function figure2() {
+  const t = D.results.filter((r) => r.cohort === "tranco1k");
+  if (!t.length) return;
+  const W = 640, H = 230, L = 40, R = 8, T = 10, B = 44, pw = W - L - R, ph = H - T - B, bw = 22, step = pw / 10;
+  let g = "";
+  [0, 25, 50, 75, 100].forEach((v) => {
+    const y = T + ph - v / 100 * ph;
+    g += `<line x1="${L}" x2="${W - R}" y1="${y}" y2="${y}" stroke="${v ? "#e3e3e3" : "#999"}"/><text x="${L - 7}" y="${y + 4}" font-size="11.5" text-anchor="end" fill="#555">${v}${v === 100 ? "%" : ""}</text>`;
+  });
+  for (let b = 0; b < 10; b++) {
+    const rows = t.filter((r) => r.rank > b * 100 && r.rank <= (b + 1) * 100 && r.reachable);
+    const n = rows.filter((r) => r.pq_kex_supported).length, share = rows.length ? n / rows.length : 0;
+    const x = L + b * step + (step - bw) / 2, h = share * ph, y = T + ph - h, rr = Math.min(3, h);
+    g += `<path d="M${x} ${T + ph}V${y + rr}q0 ${-rr} ${rr} ${-rr}h${bw - 2 * rr}q${rr} 0 ${rr} ${rr}V${T + ph}z" fill="${PQ}"><title>Ranks ${b * 100 + 1} to ${(b + 1) * 100}: ${n} of ${rows.length} answering domains (${(share * 100).toFixed(1)}%)</title></path>`;
+    g += `<text x="${x + bw / 2}" y="${H - B + 16}" font-size="11.5" text-anchor="middle" fill="#555">${b * 100 + 1}–${(b + 1) * 100}</text>`;
+  }
+  g += `<text x="${L + pw / 2}" y="${H - 6}" font-size="12" text-anchor="middle" fill="#111">Tranco rank</text>`;
+  $("fig2").innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="${W}" style="max-width:100%;min-width:480px;height:auto" role="img" aria-label="Share of Tranco domains with post-quantum key exchange, by rank">${g}</svg>`;
+}
+
+function table2() {
+  const s = D.summary.all, top = (o) => Object.entries(o).filter(([k]) => k).sort((a, b) => b[1] - a[1]);
+  const a = top(s.leaf_key_types), b = top(s.root_key_types), c = top(s.kex_pq_first), n = Math.max(a.length, b.length, c.length);
+  const cell = (e, isGroup) => e ? `<td>${isGroup ? mark(groupState(e[0])) : ""}${mono(e[0])}</td><td class="num">${e[1].toLocaleString("en-US")}</td>` : "<td></td><td></td>";
+  $("t2").tBodies[0].innerHTML = Array.from({ length: n }, (_, i) => `<tr>${cell(a[i])}${cell(b[i])}${cell(c[i], true)}</tr>`).join("");
+}
+
+function table3() {
+  const fc = $("f-cohort").value, fo = $("f-org").value, fr = $("f-role").value, ft = $("f-text").value.trim().toLowerCase(), gapsOnly = $("f-gaps").checked;
+  const rows = D.results.filter((r) => (r.cohort === "signatory" || r.cohort === "gov")
     && (!fc || r.cohort === fc) && (!fo || r.org === fo) && (!fr || r.role === fr)
     && (!ft || r.host.includes(ft) || r.org.toLowerCase().includes(ft))
-    && (!gaps || (r.reachable && !r.pq_kex_negotiated)));
-  $("f-count").textContent = `${rows.length} host${rows.length === 1 ? "" : "s"}`;
-  $("score-body").innerHTML = rows.map((r) => `
-    <tr class="align-top">
-      <td class="px-4 py-3 font-medium whitespace-nowrap">${esc(r.org)}</td>
-      <td class="px-4 py-3"><span class="mono text-[13px]">${esc(r.host)}</span>${r.cohort === "signatory" ? `<div class="mt-1 text-xs text-stone-500">${esc(r.role)}</div>` : ""}</td>
-      <td class="px-4 py-3">${kexCell(r)}</td>
-      <td class="px-4 py-3">${prefCell(r)}</td>
-      <td class="px-4 py-3">${certCell(r)}</td>
-      <td class="px-4 py-3">${pathCell(r)}</td>
-    </tr>`).join("") || `<tr><td colspan="6" class="px-4 py-8 text-center text-stone-500">No hosts match these filters.</td></tr>`;
+    && (!gapsOnly || (r.reachable && !r.pq_kex_negotiated)));
+  $("f-count").textContent = `${rows.length} host${rows.length === 1 ? "" : "s"} shown.`;
+  let last = null;
+  $("t3").tBodies[0].innerHTML = rows.map((r) => {
+    const sep = last !== null && last !== r.org; last = r.org;
+    return `<tr${sep ? ' class="sep"' : ""}><td class="nowrap">${esc(r.org)}</td><td>${mono(r.host)}</td><td class="dim">${r.cohort === "gov" ? "" : esc(r.role)}</td><td>${pickedA(r)}</td><td>${pickedB(r)}</td><td>${pathKeys(r)}</td><td>${issuer(r)}</td></tr>`;
+  }).join("") || `<tr><td colspan="7" class="dim">No hosts match.</td></tr>`;
 }
 
-function renderTranco() {
+function table4() {
   const ft = $("t-text").value.trim().toLowerCase(), fk = $("t-kex").value;
-  const rows = DATA.results.filter((r) => r.cohort === "tranco1k" && (!ft || r.host.includes(ft)) && (!fk || kexClass(r) === fk));
-  $("t-count").textContent = `${rows.length} domain${rows.length === 1 ? "" : "s"}`;
-  $("tranco-body").innerHTML = rows.slice(0, trancoShown).map((r) => `
-    <tr class="align-top">
-      <td class="px-4 py-3 text-stone-500">${r.rank}</td>
-      <td class="px-4 py-3"><span class="mono text-[13px]">${esc(r.host)}</span>${r.probed_host !== r.host ? sub("answered at " + r.probed_host) : ""}</td>
-      <td class="px-4 py-3">${kexCell(r)}</td>
-      <td class="px-4 py-3">${prefCell(r)}</td>
-      <td class="px-4 py-3">${certCell(r)}</td>
-      <td class="px-4 py-3">${pathCell(r)}</td>
-    </tr>`).join("") || `<tr><td colspan="6" class="px-4 py-8 text-center text-stone-500">No domains match these filters.</td></tr>`;
-  $("t-more").classList.toggle("hidden", rows.length <= trancoShown);
-  $("t-more").textContent = `Show ${Math.min(200, rows.length - trancoShown)} more`;
+  const st = (r) => kexState(r) === "forced" ? "classical" : kexState(r);
+  const rows = D.results.filter((r) => r.cohort === "tranco1k" && (!ft || r.host.includes(ft)) && (!fk || st(r) === fk));
+  $("t-count").textContent = `Showing ${Math.min(trancoShown, rows.length).toLocaleString("en-US")} of ${rows.length.toLocaleString("en-US")} domains.`;
+  $("t4").tBodies[0].innerHTML = rows.slice(0, trancoShown).map((r) =>
+    `<tr><td class="num">${r.rank}</td><td>${mono(r.host)}${r.reachable && r.probed_host !== r.host ? ` <span class="dim">at www</span>` : ""}</td><td>${pickedA(r)}</td><td>${pickedB(r)}</td><td>${pathKeys(r)}</td><td>${issuer(r)}</td></tr>`
+  ).join("") || `<tr><td colspan="6" class="dim">No domains match.</td></tr>`;
+  $("t-more").hidden = rows.length <= trancoShown;
+  $("t-more").textContent = `Show all ${rows.length.toLocaleString("en-US")}`;
 }
 
 function init(data) {
-  DATA = data;
-  const when = new Date(data.generated_at);
-  $("scan-meta").textContent = `Last scan: ${when.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })}, ${when.toISOString().slice(11, 16)} UTC · ${data.results.length.toLocaleString()} hosts · rescanned daily`;
-  renderTabs(); renderKPIs();
+  D = data;
+  const when = new Date(data.generated_at), all = data.summary.all, tr = data.summary.tranco1k;
+  $("scan-date").textContent = `${when.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })}, ${when.toISOString().slice(11, 16)} UTC`;
+  fill("n-all", all.targets.toLocaleString("en-US"));
+  fill("abs-n", all.reachable.toLocaleString("en-US"));
+  fill("abs-kex", np(all.pq_kex_supported, all.pct_pq_kex_supported));
+  fill("abs-auth", all.pq_auth_ready === 0 ? "None" : np(all.pq_auth_ready, all.pct_pq_auth_ready));
+  fill("abs-small", np(all.chain_p256_or_rsa2048, all.pct_chain_p256_or_rsa2048));
+  fill("tranco-id", esc(data.tranco_list_id || ""));
+  fill("scanner", `${esc(data.scanner.go)} with ${esc((data.scanner.openssl || "").replace(/ \(Library.*/, ""))}`);
+  fill("vantage", esc(data.scanner.vantage || "one network"));
+  if (tr) fill("down", `${(tr.targets - tr.reachable).toLocaleString("en-US")} of the ${tr.targets.toLocaleString("en-US")} Tranco domains did not answer at the bare domain or at <code>www.</code>`);
+  if (data.tranco_list_id) document.querySelectorAll('[data-f="tranco-link"]').forEach((a) => { a.href = `https://tranco-list.eu/list/${encodeURIComponent(data.tranco_list_id)}/1000`; a.textContent = `list ${data.tranco_list_id}`; });
+  table1(); figure1(); gaps(); figure2(); table2();
   const sg = data.results.filter((r) => r.cohort === "signatory" || r.cohort === "gov");
-  fillSelect($("f-org"), "Any organization", [...new Set(sg.map((r) => r.org))]);
-  fillSelect($("f-role"), "Any kind of host", [...new Set(sg.filter((r) => r.cohort === "signatory").map((r) => r.role))]);
-  ["f-cohort", "f-org", "f-role", "f-gaps"].forEach((id) => $(id).onchange = renderScore);
-  $("f-text").oninput = renderScore;
-  renderScore();
-  const t = data.summary.tranco1k;
-  if (t) $("tranco-note").textContent = `Tranco list ${data.tranco_list_id || ""}. ${t.reachable} of ${t.targets} domains answered on port 443, at the bare domain or at www. The rest are mostly names used for infrastructure, with no website behind them.`;
-  $("t-text").oninput = () => { trancoShown = 100; renderTranco(); };
-  $("t-kex").onchange = () => { trancoShown = 100; renderTranco(); };
-  $("t-more").onclick = () => { trancoShown += 200; renderTranco(); };
-  renderTranco();
+  const opts = (el, vals) => el.innerHTML = `<option value="">any</option>` + vals.map((v) => `<option>${esc(v)}</option>`).join("");
+  opts($("f-org"), [...new Set(sg.map((r) => r.org))]);
+  opts($("f-role"), [...new Set(sg.filter((r) => r.cohort === "signatory").map((r) => r.role))]);
+  ["f-cohort", "f-org", "f-role", "f-gaps"].forEach((id) => $(id).onchange = table3);
+  $("f-text").oninput = table3;
+  table3();
+  $("t-text").oninput = () => { trancoShown = 50; table4(); };
+  $("t-kex").onchange = () => { trancoShown = 50; table4(); };
+  $("t-more").onclick = () => { trancoShown = Infinity; table4(); };
+  table4();
 }
 
-fetch("./latest.json", { cache: "no-cache" }).then((r) => r.json()).then(init).catch(() => {
-  $("scan-meta").textContent = "Could not load latest.json.";
-});
+fetch("./latest.json", { cache: "no-cache" }).then((r) => r.json()).then(init).catch(() => { $("scan-date").textContent = "could not load latest.json"; });
 
-// Live checker.
+// Section 3: probe one host through the API.
 const local = ["localhost", "127.0.0.1"].includes(location.hostname);
 const API = (window.PQ_API_BASE || (local ? "http://localhost:8080" : "")).replace(/\/$/, "");
 $("check-form").onsubmit = async (e) => {
@@ -243,26 +426,24 @@ $("check-form").onsubmit = async (e) => {
   const out = $("check-result");
   if (!host) return;
   $("check-btn").disabled = true;
-  out.innerHTML = `<p class="text-stone-500">Probing ${esc(host)}…</p>`;
+  out.innerHTML = `<p class="dim">Probing ${esc(host)}.</p>`;
   try {
     const res = await fetch(`${API}/api/check?host=${encodeURIComponent(host)}`);
     const r = await res.json().catch(() => null);
-    if (!r) throw new TypeError("no answer from the checker");
+    if (!r) throw new TypeError("no answer");
     if (!res.ok) throw new Error(r.error || "The check failed.");
     out.innerHTML = !r.reachable
-      ? `<div class="rounded-xl border border-stone-200 bg-white p-5"><span class="mono">${esc(r.host)}</span> did not answer on port 443 <span class="text-stone-500">(${esc(r.error)})</span>.</div>`
-      : `<div class="rounded-xl border border-stone-200 bg-white p-5">
-          <div class="mono text-base font-medium">${esc(r.probed_host)} <span class="text-stone-500 font-normal">· ${esc(r.tls_version)}</span></div>
-          <dl class="mt-4 grid gap-5 sm:grid-cols-3 text-sm">
-            <div><dt class="text-stone-500 mb-1.5">Key exchange</dt><dd>${kexCell(r)}</dd></div>
-            <div><dt class="text-stone-500 mb-1.5">Picks post-quantum when classical is listed first</dt><dd>${prefCell(r)}</dd></div>
-            <div><dt class="text-stone-500 mb-1.5">Certificate</dt><dd>${certCell(r)}</dd></div>
-          </dl>
-          <p class="mt-4 text-sm text-stone-600">Keys from leaf to root: ${pathCell(r)} · certificate expires ${esc(r.cert_not_after)}</p>
-        </div>`;
+      ? `<p>${mono(r.host)} did not answer on port 443 (${esc(r.error)}).</p>`
+      : `<table class="narrow"><caption>${mono(r.probed_host)}, ${esc(r.tls_version)}, probed ${esc(r.scanned_at.slice(11, 16))} UTC</caption><tbody>
+          <tr><th>Picked, both offered</th><td>${pickedA(r)}</td></tr>
+          <tr><th>Picked, classical first</th><td>${pickedB(r)}</td></tr>
+          <tr><th>ML-DSA-only handshake</th><td>${r.pq_sig_handshake === null ? '<span class="dim">not measured</span>' : r.pq_sig_handshake ? "accepted" : "refused"}</td></tr>
+          <tr><th>Keys, leaf to root</th><td>${pathKeys(r)}</td></tr>
+          <tr><th>Issuer</th><td>${esc(r.issuer_org)}</td></tr>
+          <tr><th>Leaf expires</th><td>${esc(r.cert_not_after)}</td></tr>
+        </tbody></table>`;
   } catch (err) {
-    const msg = err instanceof TypeError ? "The live checker is not reachable right now." : err.message;
-    out.innerHTML = `<p class="text-rose-700">${esc(msg)}</p>`;
+    out.innerHTML = `<p>${esc(err instanceof TypeError ? "The probe server is not reachable right now." : err.message)}</p>`;
   } finally {
     $("check-btn").disabled = false;
   }
