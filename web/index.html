@@ -87,9 +87,9 @@
 <header class="text">
   <h1>How much of the web has switched to post-quantum encryption?</h1>
   <p class="subtitle">A daily check of <span data-f="n-all">1,059</span> websites for encryption that can survive a quantum computer</p>
-  <p class="byline">Kris Selberg</p>
+  <p class="byline"><a href="https://www.krisselberg.com/">Kris Selberg</a></p>
   <p class="byline">Latest scan: <span id="scan-date">loading</span>. First scan: 3 December 2026.</p>
-  <p class="byline"><a href="https://github.com/krisselberg/pq-auth-gap">Code</a>, <a href="./latest.json">latest results (JSON)</a>, <a href="https://github.com/krisselberg/pq-auth-gap/tree/main/data">every daily scan (CSV)</a></p>
+  <p class="byline"><a href="https://github.com/krisselberg/pq-auth-gap">Code</a>, <a id="data-link" href="./latest.json">latest results (JSON)</a>, <a href="https://github.com/krisselberg/pq-auth-gap/tree/main/data">every daily scan (CSV)</a></p>
 
   <div class="abstract">
     <p><b>Summary.</b> Almost all encryption on the web rests on two kinds of math, RSA and elliptic curves. A large enough quantum computer could break both. I call these methods <i>classical</i>. Their replacements are called <i>post-quantum</i>. On 2 December 2026 the NSA published an advisory on moving to post-quantum cryptography, and eight large technology companies signed a statement in support.<sup><a href="#r1">[1,</a> <a href="#r2">2]</a></sup> The next day I checked those companies' own sites. I now check them every day.</p>
@@ -447,7 +447,10 @@ function init(data) {
   table4();
 }
 
-fetch("./latest.json", { cache: "no-cache" }).then((r) => r.json()).then(init).catch(() => { $("scan-date").textContent = "could not load latest.json"; });
+// config.js can point the page at results kept somewhere else.
+const DATA_URL = window.PQ_DATA_URL || "./latest.json";
+$("data-link").href = DATA_URL;
+fetch(DATA_URL, { cache: "no-cache" }).then((r) => r.json()).then(init).catch(() => { $("scan-date").textContent = "could not load latest.json"; });
 
 // Section 3: probe one host through the API.
 const local = ["localhost", "127.0.0.1"].includes(location.hostname);

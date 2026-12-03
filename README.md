@@ -2,6 +2,8 @@
 
 **How much of the web has switched to post-quantum encryption?**
 
+Live page: <https://www.krisselberg.com/post-quantum>
+
 A TLS handshake does two jobs. The key exchange keeps the session secret. The
 certificate proves who the server is. On 3 December 2026, the day after eight
 large technology companies signed a statement backing the NSA's post-quantum
@@ -257,6 +259,13 @@ npx wrangler deploy
 To have every daily scan redeploy the page, connect the GitHub repo to the
 Worker in the Cloudflare dashboard (Settings, Builds): no build command,
 deploy command `npx wrangler deploy`.
+
+The page can also be hosted apart from this repository. Set
+`window.PQ_DATA_URL` in `config.js` to the address of `latest.json`, and the
+page loads its results from there. The copy at
+<https://www.krisselberg.com/post-quantum> does this: it reads each day's
+results from this repository on GitHub, so it stays current without a
+redeploy.
 
 ## Daily scan
 
